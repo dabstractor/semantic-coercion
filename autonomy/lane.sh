@@ -138,16 +138,19 @@ cmd_gate() {
         check_py "$ref" "$f" || rc=1
     done <<<"$files"
 
-    # 3. run tests if any test file or any *.py under autonomy/ changed
+    # 3. run tests relevant to changed files
+    local has_py=0 has_sh_test=0
     while IFS= read -r f; do
         [[ -n "$f" ]] || continue
-        if [[ "$f" == */tests/* || "$f" == *test_* || "$f" == autonomy/*.py ]]; then
-            ran_tests=1
-            break
+        if [[ "$f" == *.py ]]; then
+            has_py=1
+        elif [[ "$f" == *test_*.sh ]]; then
+            has_sh_test=1
         fi
     done <<<"$files"
-    if [[ "$ran_tests" == 1 ]]; then
-        # run against the lane's code: its work tree if present, else the main repo
+
+    # run pytest if any .py files changed
+    if [[ "$has_py" == 1 ]]; then
         local dir="$MAIN" testcmd
         local wt="$LANES_ROOT/$id"
         [[ -d "$wt" ]] && dir="$wt"
@@ -164,6 +167,25 @@ cmd_gate() {
             rc=1
         fi
         rm -f "${TMPDIR:-/tmp}/lane-gate-tests.$$"
+    fi
+
+    # run shell test scripts if any test_*.sh files changed
+    if [[ "$has_sh_test" == 1 ]]; then
+        local dir="$MAIN"
+        local wt="$LANES_ROOT/$id"
+        [[ -d "$wt" ]] && dir="$wt"
+        local test_script
+        for test_script in "$dir"/autonomy/tests/test_*.sh; do
+            [[ -f "$test_script" ]] || continue
+            if bash "$test_script" >"${TMPDIR:-/tmp}/lane-gate-sh-test.$$" 2>&1; then
+                printf 'gate ok: %s (in %s)\n' "$test_script" "$dir"
+                tail -n 3 "${TMPDIR:-/tmp}/lane-gate-sh-test.$$"
+            else
+                printf 'GATE FAIL: %s (in %s)\n%s\n' "$test_script" "$dir" "$(cat "${TMPDIR:-/tmp}/lane-gate-sh-test.$$")"
+                rc=1
+            fi
+            rm -f "${TMPDIR:-/tmp}/lane-gate-sh-test.$$"
+        done
     fi
 
     # 4. whitespace / conflict-marker hygiene
