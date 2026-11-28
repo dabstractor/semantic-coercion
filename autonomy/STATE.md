@@ -12,11 +12,11 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 | metric | definition / source | 2026-11-28T05:30Z |
 |---|---|---|
-| revival_coverage_24h | 1h ok / 1h with attempts | 1.0 |
+| revival_coverage_24h | 2h ok / 2h with attempts | 1.0 |
 | revival_fail_streak | heartbeat: 0 | 0 |
-| hours_since_progress | last: revive(20261128T0552Z): ledger — design review triage (fixed: STOP mid-run, self-breakage gate, cron fallback; for agent: metrics.py fixes) at 2026-11-28T05:41:04+00:00 | ~0 |
-| runs_with_progress_ratio_7d | 1/16 runs had progress | 0.06 |
-| goal_metrics_defined | parsed from STATE.md table (7 rows) | 0/7 table rows with source+target |
+| hours_since_progress | last: revive(20261128T0600Z): metrics.py fixes + first unattended run verified at 2026-11-28T06:04:40+00:00 | ~1 |
+| runs_with_progress_ratio_7d | 2/17 runs had progress | 0.12 |
+| goal_metrics_defined | parsed from STATE.md table (7 rows) | 1/7 table rows with source+target |
 | mdd_supervisor_cycle_success_24h | MDD supervisor log dir not found | unmeasured |
 | alert_path_healthy | webhook file configured, no alert in 24h | configured_no_recent |
 
@@ -28,7 +28,7 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 2. Verify the first three unattended runs (01:00, 02:00, 03:00) in `runs.jsonl` + `git log`; record here. (01:00 done)
 3. GOVERNANCE.md: the rules — operator goal intake → metric design (source + target) → iterate → new
    metrics → package skill. Derive from AGENTS.md doctrine, COMMS-PROTOCOL.md, BRIEF.md, lessons below.
-4. `autonomy/metrics.py`: unit tests for the design-review fixes (URL handling, coverage, whole-repo scan, bool compare).
+4. `autonomy/metrics.py`: unit tests for the design-review fixes (URL handling, coverage, whole-repo scan, bool compare). DONE
 5. Operator decision pending: legacy mdd supervisor (alive, failing every 5 min) — stop it or fix its provider.
 6. Skill packaging: SKILL.md + install.sh that works from a fresh directory (relocation test).
 
@@ -40,6 +40,9 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
   ≈ 2 days). Fix: external alert (Mattermost), fail-streak counters, gap detection, visible ledger.
 - "Verified" means executed under the real trigger environment (systemd-run), not from an interactive shell.
 - Keep the LLM out of the trigger path: revival = dumb bash + systemd timer + cron; the agent only does work.
+- Unit tests for metrics.py design-review fixes (28 tests covering URL handling, coverage denominator,
+  whole-repo revive( scan, safe bool compare, goal_metrics_defined/mdd) all pass — validates the fixes
+  independently of the runtime environment.
 
 ## blockers
 - nim-* subagents pin `nvidia-nim/*` models; under systemd they resolve only if NVIDIA_NIM_API_KEY is in
@@ -48,7 +51,6 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
   with piRetry exponential backoff (x2 up to 1h) on a failing provider call. Stopped by the parent 05:37Z and re-seated
   on nim-review. Lesson: children need a deadline; quiet + zero bytes + no CPU for >10 min = investigate, then act.
 - Legacy MDD supervisor still failing every 5 min (operator decision pending: fix provider or stop).
-- metrics.py unit tests not yet written (design review required them for the fixes).
 
 ## run log (append one began/ended pair per run; never edit older lines)
 2026-11-28T05:30Z began: interactive session — root-caused 616-cycle MDD failure; built revive kit v1 (ledger created).
@@ -61,3 +63,5 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 2026-11-28T05:31Z ended: metrics.py created + wired into status.sh; all 7 metrics computed from real data (runs.jsonl, git log, heartbeat, crashes.json); new alert_path_healthy metric added; STATE.md table auto-updated; status.sh HEALTHY; metrics: coverage=0.21 fail_streak=0 progress_ratio=0.00.
 2026-11-28T06:00Z began: first unattended hourly run (01:00 EST) — fix metrics.py design-review fixes; verify run completes; update STATE.md table with current metrics.
 2026-11-28T06:04Z ended: metrics.py fixes applied (URL handling, coverage denominator=hours with attempts, whole-repo revive( scan, safe bool compare, computed goal_metrics_defined/mdd); STATE.md table updated from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.06.
+2026-11-28T02:00Z began: write unit tests for autonomy/metrics.py design-review fixes (5 fix areas).
+2026-11-28T02:15Z ended: 28 unit tests created and passing (autonomy/tests/test_metrics.py); all 5 fix areas validated; STATE.md metrics table updated; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.12.
