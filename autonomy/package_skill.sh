@@ -31,7 +31,7 @@ BYTE_COPY=(sc-revive.sh sc-revive.service sc-revive.timer models.conf boot.sh st
 TEMPLATED=(
   "BRIEF.md=$REVIVE/BRIEF.md"
   "GOVERNANCE.md=$AUTONOMY/GOVERNANCE.md"
-  "STATE.md=$AUTONOMY/STATE.md"
+  "STATE.md=$REVIVE/STATE.template.md"
   "metrics.py=$AUTONOMY/metrics.py"
 )
 EXPECTED=( "${BYTE_COPY[@]}" BRIEF.md GOVERNANCE.md STATE.md metrics.py SKILL.md )
@@ -40,15 +40,16 @@ EXPECTED=( "${BYTE_COPY[@]}" BRIEF.md GOVERNANCE.md STATE.md metrics.py SKILL.md
 copy_byte() { # $1=src $2=dst : byte-identical copy, mirroring source mode.
   cp "$1" "$2" && chmod --reference="$1" "$2"
 }
-render_template() { # $1=src $2=dst : substitute @@REPO@@/@@KIT_REL@@/@@CFG@@.
-  local e_repo e_rel e_cfg
+render_template() { # $1=src $2=dst : substitute @@REPO@@/@@KIT_REL@@/@@CFG@@/@@TIMESTAMP@@.
+  local e_repo e_rel e_cfg e_ts
   e_repo=$(printf '%s' "$REPO"    | sed -e 's/[&|\\]/\\&/g')
   e_rel=$(printf '%s' "$KIT_REL"  | sed -e 's/[&|\\]/\\&/g')
   e_cfg=$(printf '%s' "$CFG"      | sed -e 's/[&|\\]/\\&/g')
+  e_ts=$(date -u +'%Y-%m-%dT%H:%MZ')
   if [[ "$2" == *.md ]]; then   # markdown keeps its hard line breaks
-    sed -e "s|@@REPO@@|$e_repo|g" -e "s|@@KIT_REL@@|$e_rel|g" -e "s|@@CFG@@|$e_cfg|g" "$1" > "$2"
+    sed -e "s|@@REPO@@|$e_repo|g" -e "s|@@KIT_REL@@|$e_rel|g" -e "s|@@CFG@@|$e_cfg|g" -e "s|@@TIMESTAMP@@|$e_ts|g" "$1" > "$2"
   else                            # code: strip trailing whitespace so `git diff --check` gates stay green
-    sed -e "s|@@REPO@@|$e_repo|g" -e "s|@@KIT_REL@@|$e_rel|g" -e "s|@@CFG@@|$e_cfg|g" -e 's/[[:space:]]*$//' "$1" > "$2"
+    sed -e "s|@@REPO@@|$e_repo|g" -e "s|@@KIT_REL@@|$e_rel|g" -e "s|@@CFG@@|$e_cfg|g" -e "s|@@TIMESTAMP@@|$e_ts|g" -e 's/[[:space:]]*$//' "$1" > "$2"
   fi
   chmod --reference="$1" "$2"
 }
