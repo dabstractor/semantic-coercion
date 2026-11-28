@@ -27,6 +27,7 @@ RUNS_FILE = STATE_DIR / "runs.jsonl"
 HEARTBEAT_FILE = STATE_DIR / "heartbeat"
 REPO_ROOT = Path(__file__).parent.parent
 CRASHES_FILE = Path.home() / ".pi/agent/crashes.json"
+METRICS_HISTORY_FILE = STATE_DIR / "metrics_history.jsonl"
 
 
 def read_runs() -> List[Dict[str, Any]]:
@@ -418,6 +419,108 @@ def get_metric_value(metrics: Dict, key: str) -> str:
     return str(m.get('value', 'unmeasured'))
 
 
+def append_metrics_history(metrics: Dict) -> None:
+    """Append a metrics snapshot to the history file."""
+    snapshot = {
+        "ts": datetime.now(timezone.utc).isoformat(),
+    }
+    for key, value in metrics.items():
+        if key == "_meta":
+            continue
+        snapshot[key] = value.get('value')
+
+    METRICS_HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(METRICS_HISTORY_FILE, 'a') as f:
+        f.write(json.dumps(snapshot) + '\n')
+
+
+def compute_trends() -> Dict[str, Dict[str, Any]]:
+    """Compute Δ24h and Δ7d trends for each metric from history."""
+    if not METRICS_HISTORY_FILE.exists():
+        return {}
+
+    now = datetime.now(timezone.utc)
+    cutoff_24h = now - timedelta(hours=24)
+    cutoff_7d = now - timedelta(days=7)
+
+    history = []
+    with open(METRICS_HISTORY_FILE) as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                try:
+                    entry = json.loads(line)
+                    ts = parse_ts(entry.get('ts', ''))
+                    if ts:
+                        entry['_dt'] = ts
+                        history.append(entry)
+                except json.JSONDecodeError:
+                    pass
+
+    if not history:
+        return {}
+
+    # Sort by timestamp
+    history.sort(key=lambda x: x['_dt'])
+
+    # Get latest entry
+    latest = history[-1]
+
+    # Find entries closest to (but before) each cutoff
+    # We want the entry with the largest timestamp that's still <= cutoff
+    entry_24h = None
+    entry_7d = None
+    for entry in history:
+        if entry['_dt'] <= cutoff_24h:
+            entry_24h = entry  # Keep updating; last one before cutoff wins
+        if entry['_dt'] <= cutoff_7d:
+            entry_7d = entry
+
+    trends = {}
+    metric_keys = [k for k in latest.keys() if k not in ('ts', '_dt')]
+    for key in metric_keys:
+        latest_val = latest.get(key)
+        if latest_val is None:
+            continue
+
+        trend = {}
+        if entry_24h and key in entry_24h and entry_24h[key] is not None:
+            try:
+                delta = float(latest_val) - float(entry_24h[key])
+                trend['delta_24h'] = round(delta, 4)
+            except (ValueError, TypeError):
+                pass
+        if entry_7d and key in entry_7d and entry_7d[key] is not None:
+            try:
+                delta = float(latest_val) - float(entry_7d[key])
+                trend['delta_7d'] = round(delta, 4)
+            except (ValueError, TypeError):
+                pass
+
+        if trend:
+            trends[key] = trend
+
+    return trends
+
+
+def format_trends(trends: Dict) -> str:
+    """Format trends for status.sh output."""
+    if not trends:
+        return "  trends: (insufficient history)\n"
+    lines = ["  trends:"]
+    for key, trend in sorted(trends.items()):
+        parts = []
+        if 'delta_24h' in trend:
+            sign = '+' if trend['delta_24h'] > 0 else ''
+            parts.append(f"Δ24h: {sign}{trend['delta_24h']}")
+        if 'delta_7d' in trend:
+            sign = '+' if trend['delta_7d'] > 0 else ''
+            parts.append(f"Δ7d: {sign}{trend['delta_7d']}")
+        if parts:
+            lines.append(f"    {key}: {', '.join(parts)}")
+    return '\n'.join(lines) + '\n'
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser(description='Compute autonomy metrics from real data')
@@ -436,6 +539,10 @@ def main():
     RUNS_FILE = STATE_DIR / "runs.jsonl"
 
     metrics = compute_all_metrics()
+
+    # Append to history (unless collector-only run)
+    if not args.collector:
+        append_metrics_history(metrics)
 
     # Filter by collector if specified
     if args.collector:
