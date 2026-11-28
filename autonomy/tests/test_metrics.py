@@ -358,10 +358,12 @@ class TestFormatOutput:
     """Test output formatting functions."""
 
     def test_format_table_returns_markdown_rows(self):
-        """format_table should return markdown table rows (8 metrics now)."""
+        """format_table should return markdown table rows (10 metrics now)."""
         metrics_dict = {
             "revival_coverage_24h": {"value": 1.0, "detail": "1h ok / 1h with attempts"},
             "revival_fail_streak": {"value": 0, "detail": "heartbeat: 0"},
+            "gap_max_24h": {"value": 15.5, "detail": "max gap: 15.5 min"},
+            "budget_utilization": {"value": {"latest": 0.25, "mean": 0.20}, "detail": "latest: 0.25"},
             "hours_since_progress": {"value": "~0", "detail": "last: revive(...) at ..."},
             "runs_with_progress_ratio_7d": {"value": "0.12", "detail": "2/17 runs had progress"},
             "goal_metrics_defined": {"value": "4/7", "detail": "parsed from STATE.md"},
@@ -371,7 +373,7 @@ class TestFormatOutput:
         }
         table = metrics.format_table(metrics_dict)
         lines = table.strip().split('\n')
-        assert len(lines) == 8  # Now 8 metrics including consecutive_healthy_runs
+        assert len(lines) == 10  # 10 metrics including gap_max_24h and budget_utilization
         assert all(line.startswith('| ') for line in lines)
 
     def test_format_full_table_includes_headers(self):

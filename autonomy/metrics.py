@@ -112,6 +112,58 @@ def compute_revival_fail_streak(runs: List[Dict], heartbeat: Dict) -> Tuple[int,
     streak = heartbeat.get('consecutive_fail', 0)
     return streak, f"heartbeat: {streak}"
 
+def compute_gap_max_24h(runs: List[Dict]) -> Tuple[float, str]:
+    """L3: max minutes between consecutive result==ok entries in last 24h."""
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(hours=24)
+
+    ok_runs = [r for r in runs
+               if parse_ts(r.get('ts', '')) and parse_ts(r.get('ts', '')) >= cutoff
+               and r.get('result') == 'ok']
+
+    if len(ok_runs) < 2:
+        return 0.0, "fewer than 2 ok runs in last 24h"
+
+    # Sort by timestamp and compute gaps
+    ok_runs_sorted = sorted(ok_runs, key=lambda r: parse_ts(r['ts']))
+    gaps = []
+    for i in range(len(ok_runs_sorted) - 1):
+        t1 = parse_ts(ok_runs_sorted[i]['ts'])
+        t2 = parse_ts(ok_runs_sorted[i + 1]['ts'])
+        if t1 and t2:
+            gap_min = (t2 - t1).total_seconds() / 60.0
+            gaps.append(gap_min)
+
+    if not gaps:
+        return 0.0, "no gap between ok runs"
+
+    max_gap = max(gaps)
+    return round(max_gap, 2), f"max gap: {max_gap:.1f} min between {len(gaps)} intervals"
+
+
+def compute_budget_utilization(runs: List[Dict]) -> Tuple[Dict, str]:
+    """L4: elapsed_s/3000 per timer run (smoke==0), report latest and mean."""
+    # Filter runs where smoke != 1 (smoke test runs excluded)
+    non_smoke_runs = [r for r in runs if r.get('smoke') != 1]
+
+    # Get runs with elapsed_s (timer runs)
+    elapsed_runs = [r for r in non_smoke_runs if 'elapsed_s' in r and r['elapsed_s'] > 0]
+
+    if not elapsed_runs:
+        return {'latest': 0.0, 'mean': 0.0}, "no elapsed timer runs found"
+
+    # Compute utilization = elapsed_s / 3000 per run
+    utilizations = [r['elapsed_s'] / 3000.0 for r in elapsed_runs]
+
+    # Sort by timestamp for latest
+    sorted_runs = sorted(elapsed_runs, key=lambda r: parse_ts(r.get('ts', '')) or datetime.min, reverse=True)
+    latest_util = utilizations[0] if utilizations else 0.0
+    mean_util = sum(utilizations) / len(utilizations) if utilizations else 0.0
+
+    result = {'latest': round(latest_util, 3), 'mean': round(mean_util, 3)}
+    return result, f"latest: {latest_util:.3f}, mean: {mean_util:.3f} across {len(utilizations)} runs"
+
+
 
 def compute_hours_since_progress(runs: List[Dict]) -> Tuple[str, str]:
     """Hours since last autonomous commit from git log (whole repo, revive( pattern)."""
@@ -225,7 +277,7 @@ def compute_mdd_supervisor_cycle_success_24h() -> Tuple[str, str]:
                             continue
                     except (ValueError, AttributeError):
                         continue
-                    
+
                     if 'finished' in line and 'rc=' in line:
                         total_cycles += 1
                         if 'rc=0' in line:
@@ -248,14 +300,14 @@ def compute_consecutive_healthy_runs() -> Tuple[str, str]:
 
     # Sort by timestamp descending
     runs_sorted = sorted(runs, key=lambda r: parse_ts(r.get('ts', '')) or datetime.min, reverse=True)
-    
+
     consecutive = 0
     for run in runs_sorted:
         if run.get('result') == 'ok' and run.get('smoke') != 1:
             consecutive += 1
         else:
             break
-    
+
     return str(consecutive), f"runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: {consecutive}"
 
 
@@ -263,7 +315,7 @@ def compute_alert_path_healthy() -> Tuple[str, str]:
     """Alert delivery path healthy - webhook configured (URL or file) and delivering."""
     import os
     hook = os.environ.get('MATTERMOST_WEBHOOK_URL') or os.path.expanduser('~/nim-watch/webhook')
-    
+
     if not hook:
         return "unconfigured", "MATTERMOST_WEBHOOK_URL and ~/nim-watch/webhook both unset"
 
@@ -298,6 +350,8 @@ def compute_all_metrics() -> Dict[str, Any]:
 
     coverage, cov_detail = compute_revival_coverage_24h(runs)
     fail_streak, fs_detail = compute_revival_fail_streak(runs, heartbeat)
+    gap_max, gap_detail = compute_gap_max_24h(runs)
+    budget_util, budget_detail = compute_budget_utilization(runs)
     hours_progress, hp_detail = compute_hours_since_progress(runs)
     progress_ratio, pr_detail = compute_runs_with_progress_ratio_7d(runs)
     goal_metrics, gm_detail = compute_goal_metrics_defined()
@@ -308,6 +362,8 @@ def compute_all_metrics() -> Dict[str, Any]:
     return {
         "revival_coverage_24h": {"value": coverage, "detail": cov_detail},
         "revival_fail_streak": {"value": fail_streak, "detail": fs_detail},
+        "gap_max_24h": {"value": gap_max, "detail": gap_detail},
+        "budget_utilization": {"value": budget_util, "detail": budget_detail},
         "hours_since_progress": {"value": hours_progress, "detail": hp_detail},
         "runs_with_progress_ratio_7d": {"value": progress_ratio, "detail": pr_detail},
         "goal_metrics_defined": {"value": goal_metrics, "detail": gm_detail},
@@ -328,6 +384,8 @@ def format_table(metrics: Dict) -> str:
     for key in [
         "revival_coverage_24h",
         "revival_fail_streak",
+        "gap_max_24h",
+        "budget_utilization",
         "hours_since_progress",
         "runs_with_progress_ratio_7d",
         "goal_metrics_defined",
@@ -367,9 +425,27 @@ def main():
                         help='Output format: json (default), table (markdown rows), state (full STATE.md table)')
     parser.add_argument('--update-state', action='store_true',
                         help='Update STATE.md metrics table in place')
+    parser.add_argument('--collector', type=str, default=None,
+                        help='Comma-separated list of metrics to compute (e.g., L3,L4)')
     args = parser.parse_args()
 
+    # Allow ledger path override via environment variable
+    global STATE_DIR, RUNS_FILE
+    ledger_path = os.environ.get('SC_REVIVE_STATE') or str(STATE_DIR)
+    STATE_DIR = Path(ledger_path)
+    RUNS_FILE = STATE_DIR / "runs.jsonl"
+
     metrics = compute_all_metrics()
+
+    # Filter by collector if specified
+    if args.collector:
+        collector_map = {
+            'L3': 'gap_max_24h',
+            'L4': 'budget_utilization',
+        }
+        requested = [c.strip() for c in args.collector.split(',')]
+        metric_keys = [collector_map[c] for c in requested if c in collector_map]
+        metrics = {k: v for k, v in metrics.items() if k in metric_keys}
 
     if args.update_state:
         state_file = REPO_ROOT / "autonomy/STATE.md"
