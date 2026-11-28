@@ -26,7 +26,7 @@ CFG="${CFG:-$HOME/.config/sc-revive}"                            # @@CFG@@ defau
 OUT="$REPO/$KIT_REL"
 
 # Generated files, in a stable order.
-BYTE_COPY=(sc-revive.sh sc-revive.service sc-revive.timer models.conf boot.sh status.sh)
+BYTE_COPY=(sc-revive.sh sc-revive.service sc-revive.timer models.conf boot.sh status.sh install.sh)
 # templated: "<generated name>=<source path>" (source resolved under $REPO)
 TEMPLATED=(
   "BRIEF.md=$REVIVE/BRIEF.md"

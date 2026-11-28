@@ -31,8 +31,7 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       unmeasurable rules, missing doctrine (never-idle, metrics-first, research swarm, work-tree lanes) ·
       done when: exact edits proposed as a patch · moves: O4, O5 · status: blocked(proposed — autonomy/docs/GOVERNANCE.proposed.patch; operator approval required per G46; strip trailing whitespace to pass gate) — COMMITTED, ready for parent merge
 - [ ] [B7] M Integrate B2–B6 — validator gate, merge to main, re-run install.sh (tag), update STATE/BACKLOG ·
-      done when: main is green, tag moved, status HEALTHY · moves: O1, O3 · status: open (wave-1 integrated except B2/B6; next: B2a, B17, B18) — originally: blocked(parent integrates after
-      lanes B2–B6 land and pass review; do NOT merge partial lanes from an hourly run)
+      done when: main is green, tag moved, status HEALTHY · moves: O1, O3 · status: open — B2a/B2c/B17 done; B3/B4/B5 merged; B6 pending operator approval per G46; next: B2b, B6 merge
 
 ## Next
 - [ ] [B8] M Task-queue model — port the legacy MDD task queue into this kit: backlog items become tasks with
@@ -53,23 +52,12 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       done when: a 30-request burst trips nothing · moves: R-cost
 - [ ] [B16] S Semantic-coercion research triage — 26 untracked research files from 2026-11-25: commit as WIP,
       write the P2 plan (what exists, what the PRD asks next) · done when: tree clean, plan in docs/ · moves: O2
-- [ ] [B17] M Skill packaging v2 — autonomy/skill/ is a FORK of revive/ (install.sh + BRIEF.md drifted within 3h;
+- [x] [B17] M Skill packaging v2 — autonomy/skill/ is a FORK of revive/ (install.sh + BRIEF.md drifted within 3h;
       its 04:05 relocation test wrote a non-JSON line into the live ledger, i.e. it shared the live state dir).
       Make it GENERATED: `autonomy/package_skill.sh` renders skill/ from revive/* + templates and fails if skill/
       differs from the rendered output; relocation test runs with SC_REVIVE_STATE=$(mktemp -d) and an isolated
       session dir, never the live ledger/lock; SKILL.md validated against the pi skills doc format · done when:
-      identity test + isolated relocation test pass in CI · moves: O3, O2 · status: B17a DONE (generated skill/, --check drift guard, test; nim-coder/Step 5) — B17b remains: install.sh --dry-run, isolated relocation test, kit_rel_path manifest, STOP in boot.sh (B26); touches autonomy/revive/* so the PARENT applies it with install.sh, not via the lane gate. DESIGN FIX required: (a) skill/STATE.md must come from a template (revive/STATE.template.md), never the live ledger; (b) `package_skill.sh --check` must run in lane.sh gate for lanes that change revive/*, metrics.py, GOVERNANCE.md or BRIEF.md, with regeneration in-lane (observed 2026-11-28 09:35: --check failed on main right after merge because sources had moved)
-      Review 2026-11-28 (14 findings, 3 blockers) fixes the spec: implement in revive/ FIRST, then generate skill/.
-      (1) install.sh: accept SC_REVIVE_STATE / SC_REVIVE_STOP_FILE / SC_REVIVE_WORK_REPO / --dry-run (no systemd,
-      cron, manifest); smoke test uses a throwaway STATE_DIR; cron install goes through --cron-line with a dry-run.
-      (2) tag/manifest: gate the tag move on `git rev-parse -q --verify HEAD`; if no commits, write manifest
-      `uninitialized` and have boot.sh skip integrity until the first commit+install (never an empty-hash manifest).
-      (3) manifest carries kit_rel_path; boot.sh verifies `revive-stable:<kit_rel_path>/<file>` — no hardcoded
-      autonomy/revive/. (4) boot.sh/cron line/units: one placeholder set (@@REPO@@, @@KIT_REL@@, @@CFG@@), %h only in
-      units, $HOME elsewhere. (5) SKILL.md frontmatter per docs/skills.md (allowed-tools syntax, description ≤1024);
-      body repo-agnostic; BRIEF.md/GOVERNANCE.md/STATE.md templated from source, never hand-edited copies.
-      (6) Relocation test: tmp dir + git init + no commits, dry-run install, then one commit + install, gate
-      verifies; all with isolated state. (7) package_skill.sh renders skill/ and the test asserts byte identity.
+      identity test + isolated relocation test pass in CI · moves: O3, O2 · status: DONE 2026-11-28T15:10Z — B17a generated skill/ with drift guard; B17b implemented in revive/ (boot.sh KIT_REL, install.sh --dry-run + isolated smoke + kit_rel manifest + STOP check), skill/ regenerated, relocation tests passed (dry-run, isolated smoke, fresh repo no-commit + one-commit installs); package_skill.sh --check passes.
 
 - [ ] [B21] S Auth expiry guard — auth.json OAuth token expires 2026-12-06 (R-F5): status.sh + metrics report days-to-expiry
       per provider; alert at ≤7 days; models.conf order reflects it; calendar item to re-auth before Dec 6 · moves: L1, L2

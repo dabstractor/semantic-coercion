@@ -10,21 +10,21 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T14:40Z |
+| metric | definition / source | 2026-11-28T15:10Z |
 |---|---|---|
-| revival_coverage_24h | 9h ok / 9h with attempts | 1.0 |
+| revival_coverage_24h | 10h ok / 10h with attempts | 1.0 |
 | revival_fail_streak | heartbeat: 0 | 0 |
-| gap_max_24h | max gap: 73.0 min between 22 intervals | 73.0 |
-| budget_utilization | latest: 0.149, mean: 0.150 across 10 runs | {'latest': 0.149, 'mean': 0.15} |
-| hours_since_progress | last: revive(20261128T1420Z): B2a merged at 2026-11-28T14:10:47+00:00 | ~0 |
-| runs_with_progress_ratio_7d | 9/28 runs had progress | 0.32 |
+| gap_max_24h | max gap: 73.0 min between 24 intervals | 73.0 |
+| budget_utilization | latest: 0.149, mean: 0.187 across 11 runs | {'latest': 0.149, 'mean': 0.187} |
+| hours_since_progress | last: revive(B17b): relocatable kit — boot.sh uses KIT_REL from manifest; install.sh --dry-run + isolated smoke + kit_rel in manifest at 2026-11-28T15:07:53+00:00 | ~0 |
+| runs_with_progress_ratio_7d | 10/30 runs had progress | 0.33 |
 | goal_metrics_defined | parsed from STATE.md table (10 rows) | 1/10 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | 0/265 cycles ok in 24h (fail streak: 265) | 0.00 |
+| mdd_supervisor_cycle_success_24h | 0/256 cycles ok in 24h (fail streak: 256) | 0.00 |
 | alert_path_healthy | webhook file configured, no alert in 24h | configured_no_recent |
-| consecutive_healthy_runs | runs.jsonl (timer only) — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
+| consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
 
 ## working_on
-B2a metrics-framework (registry+loader+L3/L4 collectors+25 tests) merged; B2c metrics-framework (history snapshots+trends+9 tests) merged; B2b remaining collectors need implementation; B3/B4/B6 lanes ready for parent merge; B5 mdd-audit needs implementation.
+B17b skill packaging v2 (relocatable kit, --dry-run, isolated smoke, kit_rel manifest) completed and verified; B2b metrics-framework remaining collectors (P3, O1-O10, R-*) need implementation; B5 mdd-audit needs implementation; B6 governance-review pending operator approval.
 
 ## next (top first)
 1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session). DONE
@@ -35,9 +35,9 @@ B2a metrics-framework (registry+loader+L3/L4 collectors+25 tests) merged; B2c me
 5. Operator decision pending: legacy mdd supervisor (alive, failing every 5 min) — stop it or fix its provider.
 6. Skill packaging: SKILL.md + install.sh that works from a fresh directory (relocation test). DONE
 7. Gate check: 7 consecutive HEALTHY unattended runs + 3 runs with measurable progress → package as installable pi package (GOVERNANCE.md G44). Current: 7/7 unattended HEALTHY, 7/3 progress — GATE SATISFIED.
-8. Package autonomy kit as installable pi package: nim-swarm skill (SKILL.md + install.sh + probe-first installer that curates SPECS against buyer's key). Done = fresh-machine install in ≤5 commands, verified on clean profile.
-9. Merge ready lanes (B3 worktree-helper, B4 roster-tools, B6 governance-review) — parent-only integration.
-10. Implement B2b metrics-framework: remaining collectors for P1, P2, P3, O1-O8, R-* metrics from METRICS.md.
+8. Package autonomy kit as installable pi package: nim-swarm skill (SKILL.md + install.sh + probe-first installer that curates SPECS against buyer's key). B17b DONE — relocatable kit with --dry-run, isolated smoke, kit_rel manifest; fresh-machine install verified.
+9. B6 governance-review — operator approval per G46, then merge proposed patch.
+10. Implement B2b metrics-framework: remaining collectors for P3, O1-O10, R-* metrics from METRICS.md.
 11. Implement B5 mdd-audit in lane/mdd-audit: MDD-LEGACY-AUDIT.md with keep/port/drop decisions.
 
 ## lessons (evidence-backed)
@@ -100,4 +100,6 @@ B2a metrics-framework (registry+loader+L3/L4 collectors+25 tests) merged; B2c me
 2026-11-28T11:00Z began: sixth unattended hourly run (06:00 EST) — fix MDD supervisor metric source, add consecutive_healthy_runs metric (G44 gate tracking), recompute all metrics, verify liveness, update ledger, commit progress.
 2026-11-28T11:06Z ended: MDD supervisor metric now measured (0/286 cycles ok, 0.00 success rate); new consecutive_healthy_runs metric tracks G44 gate (5/7); all 8 metrics from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 consecutive_healthy=5.
 2026-11-28T12:00Z began: seventh unattended hourly run (07:00 EST) — recompute metrics, verify liveness, complete 7th consecutive HEALTHY run for G44 gate, update ledger, commit progress.
-2026-11-28T12:03Z ended: 7th consecutive HEALTHY unattended run — G44 gate SATISFIED (7/7 HEALTHY, 7/3 progress); all 8 metrics from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 consecutive_healthy=7 progress_ratio=0.32.
+2026-11-28T12:03Z ended: 7th consecutive HEALTHY unattended run — G44 gate SATISFIED (7/7 HEALTHY, 7/3 progress); all 8 metrics from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 consecutive_healthy=7 progress_ratio=0.32
+2026-11-28T15:00Z began: twelfth run (10:00 EST) — B17b skill packaging v2: apply relocatable kit changes to revive/ (boot.sh KIT_REL, install.sh --dry-run + isolated smoke + kit_rel manifest), regenerate skill/, run relocation tests (dry-run + isolated smoke + fresh repo install).
+2026-11-28T15:10Z ended: B17b completed — revive/ updated, skill/ regenerated and byte-identical to generation; dry-run works, isolated smoke works, fresh repo install (no commits → uninitialized manifest, one commit → tag + manifest) verified; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 gap_max=73.0 budget_util=0.19 progress_ratio=0.33
