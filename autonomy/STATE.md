@@ -61,6 +61,17 @@ B17b skill packaging v2 completed; B21 auth_expiry_days (L5) metric implemented 
   nvidia-nim/stepfun-ai/step-5-preview (B32 experiment) until the fixture eval (ROADMAP R1/R2) settles it. Steers queued
   mid-run were never consumed (children ended first) — steer early or not at all.
 
+## lessons (operator-session additions)
+- 2026-11-28 10:00–11:13 EST INCIDENT (self-inflicted, repaired): a relocation test/install run from INSIDE a lane worktree
+  rewrote live config (unit WorkingDirectory/ExecStart, cron line, boot gate, manifest) with lane paths → the 11:00 run executed
+  the lane's runner; separately the 10:00 run edited autonomy/revive/sc-revive.sh while that script was running it (bash reads
+  scripts incrementally) → exit 2, no ledger entry. The alert path fired at 11:13 (first real external alert). Repair: re-run
+  install.sh from main; tamper test on the live gate passed. Rules: kit edits only via lane + parent apply + install.sh, never
+  from a running instance; never run install.sh from a lane against live config; md5-compare live config around any test.
+- Process: every small lane today needed a checkpoint/finish pass; children do the work but skip the finish (tests green,
+  commit). Steers queued mid-run are consumed only at turn boundaries — often too late. Mark BACKLOG items in-flight BEFORE
+  launching lanes (B21 was duplicated by the hourly run). Fixture values leak into handoffs — re-run commands, don't trust numbers.
+
 ## blockers
 - nim-* subagents pin `nvidia-nim/*` models; under systemd they resolve only if NVIDIA_NIM_API_KEY is in
   ~/.config/sc-revive/env (install.sh step 4 captures it when run from an interactive shell).

@@ -1,4 +1,5 @@
 # Metrics registry for L3, L4, L5 metrics
+# Metrics registry for L3, L4, P2s, P3 metrics
 # See autonomy/METRICS.md for full specification
 
 metrics:
@@ -25,3 +26,18 @@ metrics:
     collector: metrics.py
     target: "> 30 days"
     status: automated
+  - id: substantive_progress_ratio_7d
+    question: of the last 7 days' revive( commits, what share touch substantive files?
+    formula: substantive commits / total revive( commits (7d)
+    source: git log --numstat --since=7 days --grep='^revive('
+    collector: metrics.py
+    target: ≥ 0.5
+    status: automated
+
+  - id: commit_size_discipline
+    question: are changes reviewable?
+    formula: median files changed per revive( commit; % commits > 400 lines; % > 50 files
+    source: git log --numstat --since=7 days --grep='^revive('
+    collector: metrics.py
+    target: median ≤ 6 files; < 20% large; < 5% huge
+    status: defined  # P3 per METRICS.md: defined (collector pending)

@@ -7,6 +7,11 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 `- [ ] [ID] size Title — what · done when: … · moves: METRICS ids · status: open|in-flight(<lane>)|blocked(<why>)`
 
 ## Now (this wave — in flight)
+- [ ] [B38] S Live-config invariance (incident 2026-11-28 10:00–11:13 EST) — a relocation test/install run from inside a lane
+      overwrote live units, cron, gate and manifest with lane paths; the 11:00 run executed the lane's runner; the 10:00 run
+      edited its own runner mid-execution (exit 2, no ledger). Add: install.sh refuses to run from a worktree whose path is
+      not the main checkout unless --dry-run/NO_SYSTEMD; tests md5-compare ~/.config/sc-revive/*, the two units and
+      `crontab -l` before/after; BRIEF: never edit autonomy/revive/* from inside a run · moves: L1, L3, O3
 - [x] [B18] S Stale metrics tests + gate baseline — 3 tests in autonomy/tests/test_metrics.py fail on main after
       7c1831a (detail text, 0.67 vs unmeasured, table line count); align tests to current semantics or retire the
       legacy-MDD metric (supervisor stopped 2026-11-28); make lane.sh gate fail only on NEW failures vs main ·
@@ -34,7 +39,7 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       done when: main is green, tag moved, status HEALTHY · moves: O1, O3 · status: open — B2a/B2c/B17 done; B3/B4/B5 merged; B6 pending operator approval per G46; next: B2b, B6 merge
 
 ## Next
-- [ ] [B8] M Task-queue model — port the legacy MDD task queue into this kit: backlog items become tasks with
+- [ ] [B8] M Task-queue model — in-progress(lane/task-queue e3df50e): queue.py lifecycle+metrics done, 15/16 tests green, QUEUE-INTEGRATION.md pending · — port the legacy MDD task queue into this kit: backlog items become tasks with
       acceptance criteria + target metric delta; reconcile orphans; progress enforcement already exists ·
       done when: BRIEF step "pick one objective" reads the queue; stale leases recovered after a crash · moves: O1 ·
       status: blocked(until lane/mdd-audit lands its detailed queue design — do not start from the legacy code)
@@ -81,11 +86,11 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       Large 4 (nim-coder/nim-critic); run one bounded 10-min implementation fixture on nim-coder (Mistral) vs nim-coder with
       model override step-5-preview and nemotron-3-ultra; measure R-task_implementation + elapsed; reassign nim-coder's model
       on evidence · moves: R-task_implementation, O5, O3
-- [ ] [B33] M Lane leases (R-I2) — lane.sh new writes .lease (owner run id, ts); pre-commit hook in the lane refuses commits from
+- [ ] [B33] M Lane leases (R-I2) — in-flight(lane/lane-leases, checkpoint d4a5084): per-worktree hooksPath + fail-open owner required; NOT merged · — lane.sh new writes .lease (owner run id, ts); pre-commit hook in the lane refuses commits from
       non-owner sessions while the lease is fresh; merge refuses while leased · done when: a non-owner commit in a leased lane
       fails without changing HEAD · moves: O3, O8
-- [ ] [B34] S Baseline-aware gate (R-I6) — lane.sh gate runs tests on main and on the lane; fails only on NEW failures · moves: O3
-- [ ] [B35] S Substantive progress + commit discipline (R-I4) — P2 counts only commits touching non-ledger files; P3 collector
+- [ ] [B34] S Baseline-aware gate (R-I6) — in-flight(lane/gates-small): its own lane test fails 2 checks (clean after a baseline run leaves branch+worktree); fix before merge · — lane.sh gate runs tests on main and on the lane; fails only on NEW failures · moves: O3
+- [x] [B35] S Substantive progress + commit discipline (R-I4) — DONE 2026-11-28T16:25Z: P2s=0.73, P3 live (median 2 files; 15% >400 lines) — P2 counts only commits touching non-ledger files; P3 collector
       flags >400-line and >50-file commits; BRIEF bans `git add -A` (done) · moves: P2, P3, O3
 - [ ] [B37] S Review reproduction rule (R-I10) — a CRITICAL/HIGH finding must include the command that reproduces it; un-reproduced
       findings are 'hypothesis'; feeds O4 true-positive accounting · moves: O4

@@ -314,6 +314,129 @@ def compute_consecutive_healthy_runs() -> Tuple[str, str]:
     return str(consecutive), f"runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: {consecutive}"
 
 
+def compute_revive_commits_7d() -> List[Dict[str, Any]]:
+    """Get all revive( commits from the last 7 days with their file stats."""
+    try:
+        result = subprocess.run(
+            ['git', 'log', '--numstat', '--since=7 days ago', '--grep=^revive(',
+             '--format=@@%H %ct'],   # explicit record separator: --numstat emits no blank lines between commits
+            cwd=REPO_ROOT, capture_output=True, text=True, timeout=60
+        )
+        commits_raw = [b for b in ('\n' + result.stdout.strip()).split('\n@@') if b.strip()] if result.stdout.strip() else []
+
+        commits = []
+        for block in commits_raw:
+            lines = block.strip().split('\n')
+            if not lines:
+                continue
+            header = lines[0].strip()
+            parts = header.split(' ')
+            if len(parts) >= 2:
+                try:
+                    commit_hash = parts[0]
+                    commit_time = datetime.fromtimestamp(int(parts[1]), tz=timezone.utc)
+                    file_changes = []
+                    lines_changed = 0
+                    for line in lines[1:]:
+                        if '\t' in line:
+                            add_str, del_str = line.split('\t', 1)
+                            try:
+                                adds = int(add_str) if add_str else 0
+                            except ValueError:
+                                adds = 0
+                            try:
+                                diffs = int(del_str) if del_str else 0
+                            except ValueError:
+                                diffs = 0
+                            if adds or diffs:
+                                file_changes.append({'additions': adds, 'deletions': diffs})
+                                lines_changed += adds + diffs
+                    commits.append({
+                        'hash': commit_hash,
+                        'time': commit_time,
+                        'files_changed': file_changes,
+                        'lines_changed': lines_changed,
+                        'file_count': len(file_changes)
+                    })
+                except (ValueError, OSError):
+                    pass
+        return commits
+    except (subprocess.SubprocessError, FileNotFoundError):
+        return []
+
+
+def compute_substantive_progress_ratio_7d() -> Tuple[str, str]:
+    """P2s: share of revive( commits that touch files other than ledger-only files."""
+    ledger_only = {
+        str(REPO_ROOT / 'autonomy/STATE.md'),
+        str(REPO_ROOT / 'autonomy/BACKLOG.md'),
+        str(REPO_ROOT / 'autonomy/METRICS.md'),
+    }
+    commits = compute_revive_commits_7d()
+    if not commits:
+        return "0", "no revive( commits in last 7 days"
+
+    substantive = 0
+    for commit in commits:
+        try:
+            result = subprocess.run(
+                ['git', 'diff-tree', '--no-commit-id', '--name-only', '-r', commit['hash']],
+                cwd=REPO_ROOT, capture_output=True, text=True, timeout=10
+            )
+            touched_files = result.stdout.strip().split('\n') if result.stdout.strip() else []
+            is_substantive = False
+            for f in touched_files:
+                abs_path = str(REPO_ROOT / f) if not f.startswith('/') else f
+                if abs_path not in ledger_only:
+                    is_substantive = True
+                    break
+        except (subprocess.SubprocessError, FileNotFoundError):
+            is_substantive = len(commit['files_changed']) > 0
+
+        if is_substantive:
+            substantive += 1
+
+    ratio = substantive / len(commits) if commits else 0
+    return f"{ratio:.2f}", f"{substantive}/{len(commits)} substantive commits (excl. STATE/BACKLOG/METRICS)"
+
+
+def compute_commit_size_discipline() -> Tuple[str, str]:
+    """P3: median files per revive( commit, % > 400 lines, % > 50 files."""
+    commits = compute_revive_commits_7d()
+    if not commits:
+        return "unmeasured", "no revive( commits in last 7 days"
+
+    file_counts = []
+    large_line_commits = 0  # > 400 lines
+    huge_file_commits = 0   # > 50 files
+
+    for commit in commits:
+        file_counts.append(commit['file_count'])
+        if commit['lines_changed'] > 400:
+            large_line_commits += 1
+        if commit['file_count'] > 50:
+            huge_file_commits += 1
+
+    sorted_counts = sorted(file_counts)
+    n = len(sorted_counts)
+    if n % 2 == 1:
+        median_files = sorted_counts[n // 2]
+    else:
+        median_files = (sorted_counts[n // 2 - 1] + sorted_counts[n // 2]) / 2
+
+    total_commits = len(commits)
+    pct_large_lines = (large_line_commits / total_commits) * 100 if total_commits else 0
+    pct_huge_files = (huge_file_commits / total_commits) * 100 if total_commits else 0
+
+    result = {
+        "median_files": median_files,
+        "pct_large": pct_large_lines,
+        "pct_huge": pct_huge_files
+    }
+    detail = f"median {median_files} files/commit; {large_line_commits}/{total_commits} ({pct_large_lines:.0f}%) >400 lines; {huge_file_commits}/{total_commits} ({pct_huge_files:.0f}%) >50 files"
+    return result, detail
+
+
 def compute_alert_path_healthy() -> Tuple[str, str]:
     """Alert delivery path healthy - webhook configured (URL or file) and delivering."""
     hook = os.environ.get('MATTERMOST_WEBHOOK_URL') or os.path.expanduser('~/nim-watch/webhook')
@@ -390,6 +513,8 @@ def compute_all_metrics() -> Dict[str, Any]:
     alert_healthy, alert_detail = compute_alert_path_healthy()
     consecutive_healthy, ch_detail = compute_consecutive_healthy_runs()
     auth_expiry, ae_detail = compute_auth_expiry_days()
+    p2s_ratio, p2s_detail = compute_substantive_progress_ratio_7d()
+    p3_data, p3_detail = compute_commit_size_discipline()
 
     return {
         "revival_coverage_24h": {"value": coverage, "detail": cov_detail},
@@ -403,6 +528,8 @@ def compute_all_metrics() -> Dict[str, Any]:
         "alert_path_healthy": {"value": alert_healthy, "detail": alert_detail},
         "consecutive_healthy_runs": {"value": consecutive_healthy, "detail": ch_detail},
         "auth_expiry_days": {"value": auth_expiry, "detail": ae_detail},
+        "substantive_progress_ratio_7d": {"value": p2s_ratio, "detail": p2s_detail},
+        "commit_size_discipline": {"value": p3_data, "detail": p3_detail},
         "_meta": {
             "computed_at": datetime.now(timezone.utc).isoformat(),
             "runs_analyzed": len(runs),
@@ -583,6 +710,8 @@ def main():
             'L3': 'gap_max_24h',
             'L4': 'budget_utilization',
             'L5': 'auth_expiry_days',
+            'P2s': 'substantive_progress_ratio_7d',
+            'P3': 'commit_size_discipline',
         }
         requested = [c.strip() for c in args.collector.split(',')]
         metric_keys = [collector_map[c] for c in requested if c in collector_map]
