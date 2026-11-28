@@ -244,38 +244,39 @@ class TestMddSupervisorCycleSuccess:
 
     @patch("metrics.Path.home")
     def test_returns_unmeasured_when_log_dir_missing(self, mock_home):
-        """Should return unmeasured when MDD log directory doesn't exist."""
-        # Create a mock Path for the mdd_log_dir that returns False for exists()
+        """Should return unmeasured when MDD log file doesn't exist (legacy MDD stopped)."""
+        # Mock chained path: Path.home() / ".local/share/mdd" / "logs" / "supervisor.log"
+        mock_log_file = MagicMock(spec=Path)
+        mock_log_file.exists.return_value = False
+        mock_logs_dir = MagicMock(spec=Path)
+        mock_logs_dir.__truediv__.return_value = mock_log_file
         mock_mdd_dir = MagicMock(spec=Path)
-        mock_mdd_dir.exists.return_value = False
+        mock_mdd_dir.__truediv__.return_value = mock_logs_dir
         mock_home.return_value.__truediv__.return_value = mock_mdd_dir
 
         result, detail = metrics.compute_mdd_supervisor_cycle_success_24h()
         assert result == "unmeasured"
-        assert "MDD supervisor log dir not found" in detail
+        # Code checks supervisor_log.exists(), not directory - when stopped, log not found is correct
+        assert "MDD supervisor log not found" in detail
 
     @patch("metrics.Path.home")
-    @patch("builtins.open", new_callable=mock_open, read_data="cycle rc=0\ncycle rc=1\ncycle rc=0\n")
+    @patch("builtins.open", new_callable=mock_open, read_data="2026-11-28T10:00:00Z [supervisor] starting cycle #1\n2026-11-28T10:01:00Z [supervisor] finished cycle #1 rc=0\n2026-11-28T10:02:00Z [supervisor] starting cycle #2\n2026-11-28T10:03:00Z [supervisor] finished cycle #2 rc=1\n")
     def test_computes_success_rate_from_logs(self, mock_open, mock_home):
-        """Should compute success rate from cycle logs."""
-        # Create mock Path for mdd_log_dir
+        """Should compute success rate from supervisor.log (legacy MDD stopped)."""
+        # Mock chained path: Path.home() / ".local/share/mdd" / "logs" / "supervisor.log"
+        mock_log_file = MagicMock(spec=Path)
+        mock_log_file.exists.return_value = True
+        mock_logs_dir = MagicMock(spec=Path)
+        mock_logs_dir.__truediv__.return_value = mock_log_file
         mock_mdd_dir = MagicMock(spec=Path)
-        mock_mdd_dir.exists.return_value = True
-
-        # Create mock log file Paths
-        mock_log1 = MagicMock(spec=Path)
-        mock_log1.stat.return_value.st_mtime = time.time()
-
-        mock_log2 = MagicMock(spec=Path)
-        mock_log2.stat.return_value.st_mtime = time.time()
-
-        mock_mdd_dir.glob.return_value = [mock_log1, mock_log2]
+        mock_mdd_dir.__truediv__.return_value = mock_logs_dir
+        mock_log_file.stat.return_value = MagicMock(st_mtime=time.time())
         mock_home.return_value.__truediv__.return_value = mock_mdd_dir
 
         result, detail = metrics.compute_mdd_supervisor_cycle_success_24h()
-        # Each log file has 3 lines (rc=0, rc=1, rc=0), 2 files = 6 lines, 4 rc=0
-        assert result == "0.67"
-        assert "4/6 cycles ok" in detail
+        # 2 cycles: 1 ok (rc=0), 1 failed (rc=1) -> 0.50
+        assert result == "0.50"
+        assert "1/2 cycles ok" in detail
 
 
 class TestAlertPathHealthy:
@@ -357,19 +358,20 @@ class TestFormatOutput:
     """Test output formatting functions."""
 
     def test_format_table_returns_markdown_rows(self):
-        """format_table should return markdown table rows."""
+        """format_table should return markdown table rows (8 metrics now)."""
         metrics_dict = {
             "revival_coverage_24h": {"value": 1.0, "detail": "1h ok / 1h with attempts"},
             "revival_fail_streak": {"value": 0, "detail": "heartbeat: 0"},
             "hours_since_progress": {"value": "~0", "detail": "last: revive(...) at ..."},
             "runs_with_progress_ratio_7d": {"value": "0.12", "detail": "2/17 runs had progress"},
             "goal_metrics_defined": {"value": "4/7", "detail": "parsed from STATE.md"},
-            "mdd_supervisor_cycle_success_24h": {"value": "unmeasured", "detail": "log dir not found"},
+            "mdd_supervisor_cycle_success_24h": {"value": "unmeasured", "detail": "MDD supervisor log not found"},
             "alert_path_healthy": {"value": "configured_no_recent", "detail": "webhook file configured"},
+            "consecutive_healthy_runs": {"value": "5", "detail": "target: >=7 consecutive HEALTHY"},
         }
         table = metrics.format_table(metrics_dict)
         lines = table.strip().split('\n')
-        assert len(lines) == 7
+        assert len(lines) == 8  # Now 8 metrics including consecutive_healthy_runs
         assert all(line.startswith('| ') for line in lines)
 
     def test_format_full_table_includes_headers(self):
