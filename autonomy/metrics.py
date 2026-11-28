@@ -7,6 +7,7 @@ Sources:
 - git log (autonomous commits)
 - ~/.local/share/sc-revive/heartbeat (running aggregates)
 - ~/.pi/agent/crashes.json (abnormal terminations)
+- ~/.pi/agent/auth.json (provider credentials with expiry)
 
 Outputs JSON by default; --format=table for human-readable markdown table row.
 """
@@ -28,6 +29,7 @@ HEARTBEAT_FILE = STATE_DIR / "heartbeat"
 REPO_ROOT = Path(__file__).parent.parent
 CRASHES_FILE = Path.home() / ".pi/agent/crashes.json"
 METRICS_HISTORY_FILE = STATE_DIR / "metrics_history.jsonl"
+AUTH_FILE = Path.home() / ".pi/agent/auth.json"
 
 
 def read_runs() -> List[Dict[str, Any]]:
@@ -314,7 +316,6 @@ def compute_consecutive_healthy_runs() -> Tuple[str, str]:
 
 def compute_alert_path_healthy() -> Tuple[str, str]:
     """Alert delivery path healthy - webhook configured (URL or file) and delivering."""
-    import os
     hook = os.environ.get('MATTERMOST_WEBHOOK_URL') or os.path.expanduser('~/nim-watch/webhook')
 
     if not hook:
@@ -343,6 +344,35 @@ def compute_alert_path_healthy() -> Tuple[str, str]:
     return "configured_no_recent", f"{detail}, no alert in 24h"
 
 
+def compute_auth_expiry_days() -> Tuple[str, str]:
+    """L5: min days-to-expiry across providers with expiry field in auth.json."""
+    auth_file = AUTH_FILE
+    if not auth_file.exists():
+        return 'no-expiry-data', 'auth.json not found'
+
+    try:
+        with open(auth_file) as f:
+            auth_data = json.load(f)
+    except (json.JSONDecodeError, IOError):
+        return 'no-expiry-data', 'auth.json parse error'
+
+    now_ms = datetime.now(timezone.utc).timestamp() * 1000
+    expiry_days = []
+
+    for provider_name, provider_data in auth_data.items():
+        if isinstance(provider_data, dict) and 'expires' in provider_data:
+            expires_ms = provider_data.get('expires')
+            if isinstance(expires_ms, (int, float)) and expires_ms > now_ms:
+                days_to_expiry = (expires_ms - now_ms) / 86400000.0
+                expiry_days.append(days_to_expiry)
+
+    if not expiry_days:
+        return 'no-expiry-data', 'no providers with expiry field found'
+
+    min_days = min(expiry_days)
+    return f"{min_days:.1f}", f"min days to expiry: {min_days:.1f} across {len(expiry_days)} providers"
+
+
 def compute_all_metrics() -> Dict[str, Any]:
     """Compute all metrics and return as dict."""
     runs = read_runs()
@@ -359,6 +389,7 @@ def compute_all_metrics() -> Dict[str, Any]:
     mdd_success, mdd_detail = compute_mdd_supervisor_cycle_success_24h()
     alert_healthy, alert_detail = compute_alert_path_healthy()
     consecutive_healthy, ch_detail = compute_consecutive_healthy_runs()
+    auth_expiry, ae_detail = compute_auth_expiry_days()
 
     return {
         "revival_coverage_24h": {"value": coverage, "detail": cov_detail},
@@ -371,6 +402,7 @@ def compute_all_metrics() -> Dict[str, Any]:
         "mdd_supervisor_cycle_success_24h": {"value": mdd_success, "detail": mdd_detail},
         "alert_path_healthy": {"value": alert_healthy, "detail": alert_detail},
         "consecutive_healthy_runs": {"value": consecutive_healthy, "detail": ch_detail},
+        "auth_expiry_days": {"value": auth_expiry, "detail": ae_detail},
         "_meta": {
             "computed_at": datetime.now(timezone.utc).isoformat(),
             "runs_analyzed": len(runs),
@@ -392,7 +424,8 @@ def format_table(metrics: Dict) -> str:
         "goal_metrics_defined",
         "mdd_supervisor_cycle_success_24h",
         "alert_path_healthy",
-        "consecutive_healthy_runs"
+        "consecutive_healthy_runs",
+        "auth_expiry_days"
     ]:
         m = metrics.get(key, {})
         val = m.get('value', 'unmeasured')
@@ -529,7 +562,7 @@ def main():
     parser.add_argument('--update-state', action='store_true',
                         help='Update STATE.md metrics table in place')
     parser.add_argument('--collector', type=str, default=None,
-                        help='Comma-separated list of metrics to compute (e.g., L3,L4)')
+                        help='Comma-separated list of metrics to compute (e.g., L3,L4,L5)')
     args = parser.parse_args()
 
     # Allow ledger path override via environment variable
@@ -549,6 +582,7 @@ def main():
         collector_map = {
             'L3': 'gap_max_24h',
             'L4': 'budget_utilization',
+            'L5': 'auth_expiry_days',
         }
         requested = [c.strip() for c in args.collector.split(',')]
         metric_keys = [collector_map[c] for c in requested if c in collector_map]

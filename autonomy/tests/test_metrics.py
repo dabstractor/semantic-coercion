@@ -358,7 +358,7 @@ class TestFormatOutput:
     """Test output formatting functions."""
 
     def test_format_table_returns_markdown_rows(self):
-        """format_table should return markdown table rows (10 metrics now)."""
+        """format_table should return markdown table rows (11 metrics now)."""
         metrics_dict = {
             "revival_coverage_24h": {"value": 1.0, "detail": "1h ok / 1h with attempts"},
             "revival_fail_streak": {"value": 0, "detail": "heartbeat: 0"},
@@ -370,10 +370,11 @@ class TestFormatOutput:
             "mdd_supervisor_cycle_success_24h": {"value": "unmeasured", "detail": "MDD supervisor log not found"},
             "alert_path_healthy": {"value": "configured_no_recent", "detail": "webhook file configured"},
             "consecutive_healthy_runs": {"value": "5", "detail": "target: >=7 consecutive HEALTHY"},
+            "auth_expiry_days": {"value": "45.2", "detail": "min days to expiry: 45.2 across 2 providers"},
         }
         table = metrics.format_table(metrics_dict)
         lines = table.strip().split('\n')
-        assert len(lines) == 10  # 10 metrics including gap_max_24h and budget_utilization
+        assert len(lines) == 11  # 11 metrics including gap_max_24h, budget_utilization, auth_expiry_days
         assert all(line.startswith('| ') for line in lines)
 
     def test_format_full_table_includes_headers(self):

@@ -10,18 +10,19 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T15:10Z |
+| metric | definition / source | 2026-11-28T15:29Z |
 |---|---|---|
 | revival_coverage_24h | 10h ok / 10h with attempts | 1.0 |
 | revival_fail_streak | heartbeat: 0 | 0 |
 | gap_max_24h | max gap: 73.0 min between 24 intervals | 73.0 |
 | budget_utilization | latest: 0.149, mean: 0.187 across 11 runs | {'latest': 0.149, 'mean': 0.187} |
-| hours_since_progress | last: revive(B17b): relocatable kit — boot.sh uses KIT_REL from manifest; install.sh --dry-run + isolated smoke + kit_rel in manifest at 2026-11-28T15:07:53+00:00 | ~0 |
+| hours_since_progress | last: revive(B17b): STATE.template.md for skill packaging; package_skill.sh substitutes @@TIMESTAMP@@; skill/ byte-identical to generation at 2026-11-28T15:19:01+00:00 | ~0 |
 | runs_with_progress_ratio_7d | 10/30 runs had progress | 0.33 |
-| goal_metrics_defined | parsed from STATE.md table (10 rows) | 1/10 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | 0/256 cycles ok in 24h (fail streak: 256) | 0.00 |
+| goal_metrics_defined | parsed from STATE.md table (10 rows) | 2/10 table rows with source+target |
+| mdd_supervisor_cycle_success_24h | 0/252 cycles ok in 24h (fail streak: 252) | 0.00 |
 | alert_path_healthy | webhook file configured, no alert in 24h | configured_no_recent |
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
+| auth_expiry_days | min days to expiry: 9.4 across 1 providers | 9.4 |
 
 ## working_on
 B17b skill packaging v2 (relocatable kit, --dry-run, isolated smoke, kit_rel manifest) completed and verified; B2b metrics-framework remaining collectors (P3, O1-O10, R-*) need implementation; B5 mdd-audit needs implementation; B6 governance-review pending operator approval.

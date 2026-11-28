@@ -290,7 +290,7 @@ class TestRealRegistry:
         metrics, errors = registry.load_registry(registry_path)
 
         assert len(errors) == 0, f"Errors loading registry: {errors}"
-        assert len(metrics) == 2
+        assert len(metrics) == 3  # Now includes L5 auth_expiry_days
 
     def test_actual_registry_has_expected_ids(self):
         """Should find gap_max_24h and budget_utilization in actual registry."""
@@ -299,15 +299,17 @@ class TestRealRegistry:
 
         ids = [m['id'] for m in metrics]
         assert 'gap_max_24h' in ids
+        assert 'auth_expiry_days' in ids
         assert 'budget_utilization' in ids
 
-    def test_actual_registry_statuses_are_defined(self):
-        """Should confirm both L3 and L4 have 'defined' status."""
+    def test_actual_registry_has_automated_status_for_l5(self):
+        """Should confirm L5 (auth_expiry_days) has 'automated' status."""
         registry_path = Path(__file__).parent.parent / 'registry.yaml'
         metrics, errors = registry.load_registry(registry_path)
 
         for m in metrics:
-            assert m['status'] == 'defined'
+            if m['id'] == 'auth_expiry_days':
+                assert m['status'] == 'automated'
 
 
 class TestL3GapMax24h:

@@ -1,4 +1,4 @@
-# Metrics registry for L3 and L4 metrics
+# Metrics registry for L3, L4, L5 metrics
 # See autonomy/METRICS.md for full specification
 
 metrics:
@@ -17,3 +17,11 @@ metrics:
     collector: metrics.py
     target: 0.3–0.9; never "exited early, idle"
     status: defined
+
+  - id: auth_expiry_days
+    question: min days-to-expiry across providers with an expiry field in auth.json
+    formula: "min((expires - now) / 86400000) for providers with expiry field"
+    source: ~/.pi/agent/auth.json
+    collector: metrics.py
+    target: "> 30 days"
+    status: automated
