@@ -76,7 +76,8 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       time-box and "commit what passes", parent stall check at 10 min (zero output + idle → steer, then stop) · moves: O5, L4 ·
       status: in-flight(lane/child-deadlines; briefId b23-20261128T160000)
 - [ ] [B24] S Per-run telemetry → O9/O10 (R-C7, R-C2) — aggregate requests/tokens from session files per run and per lane into
-      metrics_history; smoke runs excluded · done when: O9 and O10 are `automated` · moves: O9, O10, O6
+      metrics_history; smoke runs excluded · done when: O9 and O10 are `automated` · moves: O9, O10, O6 ·
+      status: in-flight(lane/run-telemetry; briefId b24-20261128T160000)
 - [ ] [B25] S Both schedulers lost (R-F1) — add to ~/.pi/agent/AGENTS.md: any session start runs autonomy/revive/status.sh when the
       kit exists and repairs if unhealthy; document the root-timer option · moves: L1, L3
 - [ ] [B26] S STOP check in boot.sh too (R-F8) — operator stop must precede the integrity gate · moves: O9

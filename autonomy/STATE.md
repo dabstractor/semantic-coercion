@@ -27,7 +27,8 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 ## working_on — 20261128T160000 B23 child deadlines (checkpoint 2026-11-28T21:10Z)
 - Startup recovery complete: the 20261128T150000 ledger entry has a matching ended line, no newer crashes.json entries exist, STOP is absent, and status.sh is HEALTHY with timer/cron active.
 - SELECTED B23 (top open, not-in-flight implementation item): bound child retry/delay behavior and make deadline/stall handling executable and tested. Metric: O5 findings_closure_time and L4 budget_utilization.
-- LANE: `lane/child-deadlines`; one nim-coder child will own implementation. Parent will review from main, run the gate after native completion, and will not bypass the hourly merge guard.
+- LANES: `lane/child-deadlines` (nim-coder run 28596c0e-4495-4473-8542-a382045ce5dc) and `lane/run-telemetry` (second independent B24 worker). Parent reviews from main, gates after native completion, and will not bypass the hourly merge guard.
+- ALSO SELECTED B24: automate per-run request/token telemetry for O9/O10, excluding smoke runs. This is independent of B23 and moves O9, O10, and metric coverage O6.
 - Prior completed handoff preserved in BACKLOG: O11/B37/B16 are clean gated lanes awaiting interactive merge; no live child owns them. Main's inherited package drift remains blocked on B40 in validation-stack.
 
 ### Previous handoff — 20261128T120000 hourly recovery (finalized 2026-11-28T17:45Z)
