@@ -10,19 +10,19 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T12:01Z |
+| metric | definition / source | 2026-11-28T13:07Z |
 |---|---|---|
-| revival_coverage_24h | 7h ok / 7h with attempts | 1.0 |
+| revival_coverage_24h | 8h ok / 8h with attempts | 1.0 |
 | revival_fail_streak | heartbeat: 0 | 0 |
-| hours_since_progress | last: revive(20261128T110000): fix MDD supervisor metric source, add consecutive_healthy_runs metric (G44 gate tracking); 6th HEALTHY unattended run at 2026-11-28T11:08:47+00:00 | ~0 |
-| runs_with_progress_ratio_7d | 7/22 runs had progress | 0.32 |
-| goal_metrics_defined | parsed from STATE.md table (8 rows) | 2/8 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | 0/286 cycles ok in 24h (fail streak: 286) | 0.00 |
+| hours_since_progress | last: revive(20261128T0855Z): research swarm protocol (B10 in-flight), daily digest (B12), BRIEF step 12 at 2026-11-28T12:40:47+00:00 | ~0 |
+| runs_with_progress_ratio_7d | 8/26 runs had progress | 0.31 |
+| goal_metrics_defined | parsed from STATE.md table (8 rows) | 1/8 table rows with source+target |
+| mdd_supervisor_cycle_success_24h | 0/280 cycles ok in 24h (fail streak: 280) | 0.00 |
 | alert_path_healthy | webhook file configured, no alert in 24h | configured_no_recent |
-| consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 6 | 6 |
+| consecutive_healthy_runs | runs.jsonl (timer only) — target: >=7 consecutive HEALTHY (G44 gate), current: 0 (broken by manual runs) | 0 |
 
 ## working_on
-G44 gate satisfied — package autonomy kit as installable pi package (nim-swarm skill + probe-first installer per GOVERNANCE.md G44).
+B3 lane gate passed — worktree-helper ready for merge; B4 roster-tools + B6 governance-review ready for merge; B2 metrics-framework + B5 mdd-audit need implementation in their lanes.
 
 ## next (top first)
 1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session). DONE
@@ -34,6 +34,9 @@ G44 gate satisfied — package autonomy kit as installable pi package (nim-swarm
 6. Skill packaging: SKILL.md + install.sh that works from a fresh directory (relocation test). DONE
 7. Gate check: 7 consecutive HEALTHY unattended runs + 3 runs with measurable progress → package as installable pi package (GOVERNANCE.md G44). Current: 7/7 unattended HEALTHY, 7/3 progress — GATE SATISFIED.
 8. Package autonomy kit as installable pi package: nim-swarm skill (SKILL.md + install.sh + probe-first installer that curates SPECS against buyer's key). Done = fresh-machine install in ≤5 commands, verified on clean profile.
+9. Merge ready lanes (B3 worktree-helper, B4 roster-tools, B6 governance-review) — parent-only integration.
+10. Implement B2 metrics-framework in lane/metrics-framework: registry.yaml + collector + history + tests.
+11. Implement B5 mdd-audit in lane/mdd-audit: MDD-LEGACY-AUDIT.md with keep/port/drop decisions.
 
 ## lessons (evidence-backed)
 - Provider keys sourced from shell env (NVIDIA_NIM_API_KEY, OPENROUTER_API_KEY) do not exist under
@@ -57,6 +60,8 @@ G44 gate satisfied — package autonomy kit as installable pi package (nim-swarm
 - Legacy MDD supervisor still failing every 5 min (operator decision pending: fix provider or stop).
 
 ## run log (append one began/ended pair per run; never edit older lines)
+2026-11-28T13:00Z began: eighth unattended hourly run (08:00 EST) — B3 lane gate passed (worktree-helper), B4/B6 ready for merge, update STATE/BACKLOG, recompute metrics, begin B2 metrics-framework implementation in lane.
+2026-11-28T13:15Z ended: B3 gate passed (lane.sh + test_lane.sh committed, gate ok), B4 roster-tools + B6 governance-review committed and ready for merge, STATE/BACKLOG updated, metrics recomputed (coverage=1.0, fail_streak=0, progress_ratio=0.31); B2 metrics-framework + B5 mdd-audit still need implementation; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.31
 2026-11-28T05:30Z began: interactive session — root-caused 616-cycle MDD failure; built revive kit v1 (ledger created).
 2026-11-28T05:27Z ended: kit installed 05:14Z (timer next fire 06:00Z = 01:00 EST; cron line installed; keys captured).
   Verified by execution: smoke under systemd rc=0; STOP honored; overlap skipped; bogus provider skipped in 0s; bare cron env ok;

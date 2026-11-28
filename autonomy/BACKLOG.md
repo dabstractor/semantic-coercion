@@ -10,20 +10,20 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 - [ ] [B2] M Metrics framework v1 — registry (`metrics/registry.yaml`) driven collector for every `defined`
       metric in METRICS.md, history snapshots, `metrics.py --all --format json|md`, trend in status.sh, tests ·
       done when: every metric with a collector computes from real data, unmeasured ones say why, history appended
-      per run, tests pass · moves: O6, L3, L4, P3 · status: in-flight(lane/metrics-framework)
+      per run, tests pass · moves: O6, L3, L4, P3 · status: in-flight(lane/metrics-framework) — NO WORK YET
 - [ ] [B3] S Lane helper — `autonomy/lane.sh new|status|merge|clean` wrapping git worktrees with a validator
       gate before merge · done when: create → commit in lane → merge (gate passes/fails correctly) → clean, with
-      tests · moves: O3, O2 · status: in-flight(lane/worktree-helper)
+      tests · moves: O3, O2 · status: in-flight(lane/worktree-helper) — GATE PASSED, ready for parent merge
 - [ ] [B4] M Roster + tools matrix — `ROSTER.md` (process → role → existing nim-* coverage → gaps → proposed
       agents with model-by-evidence) and `TOOLS.md` (per role: tools, skills, docs, env) · done when: every
       process has ≥1 role, every role has its tools/skills named, every gap has an owner · moves: O6 ·
-      status: in-flight(lane/roster-tools)
+      status: in-flight(lane/roster-tools) — COMMITTED, ready for parent merge
 - [ ] [B5] M Legacy MDD audit — `docs/MDD-LEGACY-AUDIT.md`: reusable assets in ~/projects/mdd (task queue,
       reconcile, cycle semantics, specs), what broke and why, migration plan into this kit · done when: each
-      asset marked keep/port/drop with evidence · moves: O3 · status: in-flight(lane/mdd-audit)
+      asset marked keep/port/drop with evidence · moves: O3 · status: in-flight(lane/mdd-audit) — NO WORK YET
 - [ ] [B6] S GOVERNANCE.md review — 47 rules written by an unattended run: contradictions with AGENTS.md,
       unmeasurable rules, missing doctrine (never-idle, metrics-first, research swarm, work-tree lanes) ·
-      done when: exact edits proposed as a patch · moves: O4, O5 · status: in-flight(lane/governance-review)
+      done when: exact edits proposed as a patch · moves: O4, O5 · status: in-flight(lane/governance-review) — COMMITTED, ready for parent merge
 - [ ] [B7] M Integrate B2–B6 — validator gate, merge to main, re-run install.sh (tag), update STATE/BACKLOG ·
       done when: main is green, tag moved, status HEALTHY · moves: O1, O3 · status: blocked(parent integrates after
       lanes B2–B6 land and pass review; do NOT merge partial lanes from an hourly run)
