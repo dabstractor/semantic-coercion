@@ -10,17 +10,17 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T20:46Z |
+| metric | definition / source | 2026-11-28T21:24Z |
 |---|---|---|
-| revival_coverage_24h | 11h ok / 14h with attempts | 0.79 |
-| revival_fail_streak | heartbeat: 3 | 3 |
+| revival_coverage_24h | 11h ok / 15h with attempts | 0.73 |
+| revival_fail_streak | heartbeat: 4 | 4 |
 | gap_max_24h | max gap: 103.0 min between 30 intervals | 102.98 |
-| budget_utilization | latest: 0.149, mean: 0.363 across 14 runs | {'latest': 0.149, 'mean': 0.363} |
-| hours_since_progress | last: revive(20261128T150000): O11 and B37 lanes gated at 2026-11-28T20:27:39+00:00 | ~0 |
-| runs_with_progress_ratio_7d | 13/39 runs had progress | 0.33 |
+| budget_utilization | latest: 0.149, mean: 0.405 across 15 runs | {'latest': 0.149, 'mean': 0.405} |
+| hours_since_progress | last: revive(20261128T160000): start B24 run telemetry lane at 2026-11-28T21:21:07+00:00 | ~0 |
+| runs_with_progress_ratio_7d | 14/40 runs had progress | 0.35 |
 | goal_metrics_defined | parsed from STATE.md table (11 rows) | 1/11 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | 0/189 cycles ok in 24h (fail streak: 189) | 0.00 |
-| alert_path_healthy | webhook file configured, last alert 57 min ago | healthy |
+| mdd_supervisor_cycle_success_24h | 0/181 cycles ok in 24h (fail streak: 181) | 0.00 |
+| alert_path_healthy | webhook file configured, last alert 35 min ago | healthy |
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
 | auth_expiry_days | min days to expiry: 9.2 across 1 providers | 9.2 |
 
@@ -29,6 +29,8 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 - SELECTED B23 (top open, not-in-flight implementation item): bound child retry/delay behavior and make deadline/stall handling executable and tested. Metric: O5 findings_closure_time and L4 budget_utilization.
 - LANES: `lane/child-deadlines` (nim-coder run 28596c0e-4495-4473-8542-a382045ce5dc) and `lane/run-telemetry` (second independent B24 worker). Parent reviews from main, gates after native completion, and will not bypass the hourly merge guard.
 - ALSO SELECTED B24: automate per-run request/token telemetry for O9/O10, excluding smoke runs. This is independent of B23 and moves O9, O10, and metric coverage O6.
+- NEW MEASURED DEFECT B41: live L4 reported latest=0.149 although the newest non-smoke runs used the full 3000 s. Root cause is `compute_budget_utilization` reading `utilizations[0]` after sorting a different list; parent owns `lane/budget-latest-ordering` for the regression fix.
+- MAIN BASELINE EXECUTED: 62 pytest PASS; test_package_skill.sh FAIL as inherited (drift, models.conf, and `@@` metrics.py placeholder), owned by gated B40 validation-stack.
 - Prior completed handoff preserved in BACKLOG: O11/B37/B16 are clean gated lanes awaiting interactive merge; no live child owns them. Main's inherited package drift remains blocked on B40 in validation-stack.
 
 ### Previous handoff — 20261128T120000 hourly recovery (finalized 2026-11-28T17:45Z)
