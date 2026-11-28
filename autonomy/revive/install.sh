@@ -18,6 +18,10 @@ systemctl --user daemon-reload && systemctl --user enable --now sc-revive.timer 
 echo "== 3. integrity manifest + stable tag =="
 # 'Verified good' is the git tag revive-stable. It moves only when the kit is committed (clean), so
 # boot.sh can always revert a corrupted or unvalidated kit to content that passed this install.
+if ! git -C "$REPO" rev-parse -q --verify HEAD >/dev/null 2>&1; then
+  echo "uninitialized" > "$CFG/manifest.sha256"
+  echo "   repo has no commits: manifest UNINITIALIZED (integrity gate skips until the first commit + install)"
+else
 if [ -n "$(git -C "$REPO" status --porcelain -- autonomy/revive 2>/dev/null)" ]; then
   echo "   NOTE: autonomy/revive has uncommitted changes: tag NOT moved (boot.sh will revert them at next run)"
 else
@@ -26,8 +30,10 @@ fi
 git -C "$REPO" rev-parse -q --verify revive-stable >/dev/null 2>&1 || git -C "$REPO" tag -f revive-stable >/dev/null 2>&1
 : > "$CFG/manifest.sha256"
 for f in sc-revive.sh status.sh install.sh models.conf BRIEF.md boot.sh sc-revive.service sc-revive.timer; do
-  printf '%s  %s\n' "$(git -C "$REPO" show "revive-stable:autonomy/revive/$f" 2>/dev/null | sha256sum | cut -d' ' -f1)" "$f" >> "$CFG/manifest.sha256"
+  h="$(git -C "$REPO" show "revive-stable:autonomy/revive/$f" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+  [ -n "$h" ] && printf '%s  %s\n' "$h" "$f" >> "$CFG/manifest.sha256" || echo "   WARNING: empty hash for $f (tag path mismatch?)"
 done
+fi
 echo "   manifest: $(wc -l < "$CFG/manifest.sha256") files hashed from tag content"
 
 echo "== 4. cron (second, independent hourly trigger) =="

@@ -8,10 +8,13 @@
 # reverted before the agent ever runs.
 # Usage: boot.sh <kit_dir> <repo_dir> <timer|cron|manual>
 set -uo pipefail
+STOP_FILE="${SC_REVIVE_STOP_FILE:-$HOME/.pi/agent/STOP}"
+if [ -e "$STOP_FILE" ]; then echo "$(date -u +%FT%TZ) [sc-revive:boot] STOP present: operator stop honored before the gate" >&2; exit 0; fi
 K="$1"; REPO="$2"; shift 2
 CFG="$HOME/.config/sc-revive"; M="$CFG/manifest.sha256"
 say() { echo "$(date -u +%FT%TZ) [sc-revive:boot] $*" >&2; }
-ok() { bash -n "$K/sc-revive.sh" 2>/dev/null && bash -n "$K/status.sh" 2>/dev/null && bash -n "$K/boot.sh" 2>/dev/null \
+ok() { grep -q '^uninitialized' "$M" 2>/dev/null && return 0   # fresh repo, nothing committed yet: nothing to verify against
+      bash -n "$K/sc-revive.sh" 2>/dev/null && bash -n "$K/status.sh" 2>/dev/null && bash -n "$K/boot.sh" 2>/dev/null \
         && [ -r "$K/BRIEF.md" ] && [ -r "$K/models.conf" ] && [ -r "$M" ] \
         && (cd "$K" && sha256sum -c --quiet "$M" >/dev/null 2>&1); }
 if ! ok; then
