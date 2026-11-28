@@ -24,9 +24,29 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
 | auth_expiry_days | min days to expiry: 9.4 across 1 providers | 9.4 |
 
-## working_on
-B17b skill packaging v2 completed; B21 auth_expiry_days (L5) metric implemented and automated; B31 smoke on cheap model (nemotron-3-nano) implemented; B2b metrics-framework remaining collectors (P3, O1-O10, R-*) need implementation; B5 mdd-audit needs implementation; B6 governance-review pending operator approval.
-
+## working_on — OPERATOR-SESSION HANDOFF (interactive session, written 2026-11-28 ~11:35 EST before context limit)
+Resume from here in ONE read. Do not re-derive anything below; verify with the commands named.
+- RUNNING: fix-up wave 2, workflow fac0b3ba (nim-patcher, 15–20 min boxes): B34 lane/gates-small (baseline gate; `clean` after a
+  baseline run must remove branch+worktree), B33 lane/lane-leases (per-worktree hooksPath, fail-open unknown owner, never the
+  common .git/hooks), B8 lane/task-queue (16/16 tests + docs/QUEUE-INTEGRATION.md). Their completion wakes this session.
+- ON EACH WAKE: in the lane: tests green AND committed (a tail line 'nothing to commit' or a red test = not done) → on main
+  (lock free: `flock -n ~/.local/share/sc-revive/run.lock -c true`): `bash autonomy/lane.sh gate <id>` → `merge` → `clean`;
+  then `python3 -m pytest autonomy/tests -q` ≥62 green and `bash autonomy/package_skill.sh --check` OK (regenerate if a
+  skill source changed: `bash autonomy/package_skill.sh`, commit). Never merge red; checkpoint (commit WIP) and relaunch a fix-up.
+- DO NOT: run `autonomy/revive/install.sh` from any lane (B38 guard: refused unless --dry-run/NO_SYSTEMD); apply
+  lane/skill-relocation's revive/* (superseded by main's first-pass B17b; branch kept only for test_relocation.sh, which
+  needs live-config byte-identity checks before it ever runs again); edit autonomy/revive/* from inside a running instance.
+- REMAINERS: B38 tests (md5 of ~/.config/sc-revive/*, the two units, `crontab -l` before/after any install/test); BRIEF rule
+  "never edit the kit from inside a run" (kit change: lane → parent apply → install.sh → tag); B17b test salvage; B34/B33/B8
+  merges; L5 ≤7-day alert wiring in status.sh (kit); B13 governor; B32 routing eval (nim-coder now defaults to Step 5).
+- AWAITING OPERATOR: alert channel (alerts default to ~/nim-watch/webhook — confirm); GOVERNANCE patch
+  (autonomy/docs/GOVERNANCE.proposed.patch, 20 findings — approval required per G46; also strip trailing whitespace to pass
+  the gate); legacy MDD supervisor stopped 2026-11-28 (reversible: systemctl --user enable --now mdd-supervisor.service).
+- HOURLY RUNS: next 12:00 EST. The 10:00 and 11:00 runs left NO ledger entries (incident, see lessons) → L1 will show a gap;
+  the 11:13 alert was the first real external alert. Budget floor (BRIEF step 11) held at 56% on the 09:00 run.
+- MEASURES NOW LIVE: L1–L5, P1–P3 (P2s substantive=0.73, P3 median 2 files), O6 via registry; research yield 24/40 at acceptance.
+- CONCURRENCY CAP in practice: ≤5 children; models that finish: nim-patcher, nim-planner, nim-research, nim-review,
+  nim-coder(Step 5). Mistral: retired. Steer early or not at all. Mark BACKLOG in-flight BEFORE launching lanes.
 ## next (top first)
 1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session). DONE
 2. Verify the first three unattended runs (01:00, 02:00, 03:00) in `runs.jsonl` + `git log`; record here. (01:00, 02:00, 03:00 done)
