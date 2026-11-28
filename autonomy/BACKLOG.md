@@ -40,7 +40,8 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       acceptance criteria + target metric delta; reconcile orphans; progress enforcement already exists ·
       done when: BRIEF step "pick one objective" reads the queue; stale leases recovered after a crash · moves: O1 ·
       status: blocked(until lane/mdd-audit lands its detailed queue design — do not start from the legacy code)
-- [x] [B9] S Never-idle loop — landed in BRIEF.md step 11 + ~/.pi/agent/AGENTS.md doctrine (2026-11-28T08:40Z);
+- [ ] [B9] S Never-idle loop — REOPENED 2026-11-28: measured 8/9 unattended runs used <30% of budget (median 6.5 min); BRIEF step 11
+      is now an explicit work loop with a 70% budget floor; done when L4 ≥0.7 on 3 consecutive unattended runs · originally landed in BRIEF.md step 11 + ~/.pi/agent/AGENTS.md doctrine (2026-11-28T08:40Z);
       done when L4 shows ≥3 consecutive runs with budget_utilization ≥ 0.3 (collector pending, B2) · moves: L4
 - [ ] [B10] M Research swarm protocol — `research/SWARM.md` + workflow template: 5 lenses (internal evidence,
       OSS/competitor landscape, academic, failure/risk, cost/effort) → BACKLOG entries with evidence and a
@@ -88,6 +89,19 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 - [ ] [B30] S Counter-metric column (R-A1) — every optimized metric in METRICS.md gets an independent outcome check; stop optimizing
       when they diverge (L4 vs P2, O4 vs O3, coverage vs rework) · moves: O6, O3
 - [ ] [B31] S Smoke on a cheap model (R-C8) — SC_REVIVE_SMOKE uses a dedicated small-model line in models.conf, never the 550B · moves: O9, O10
+
+- [ ] [B32] S Evidence-based routing for implementation lanes (R-I3) — all 3 timed-out coders + the stalled critic ran Mistral
+      Large 4 (nim-coder/nim-critic); run one bounded 10-min implementation fixture on nim-coder (Mistral) vs nim-coder with
+      model override step-5-preview and nemotron-3-ultra; measure R-task_implementation + elapsed; reassign nim-coder's model
+      on evidence · moves: R-task_implementation, O5, O3
+- [ ] [B33] M Lane leases (R-I2) — lane.sh new writes .lease (owner run id, ts); pre-commit hook in the lane refuses commits from
+      non-owner sessions while the lease is fresh; merge refuses while leased · done when: a non-owner commit in a leased lane
+      fails without changing HEAD · moves: O3, O8
+- [ ] [B34] S Baseline-aware gate (R-I6) — lane.sh gate runs tests on main and on the lane; fails only on NEW failures · moves: O3
+- [ ] [B35] S Substantive progress + commit discipline (R-I4) — P2 counts only commits touching non-ledger files; P3 collector
+      flags >400-line and >50-file commits; BRIEF bans `git add -A` (done) · moves: P2, P3, O3
+- [ ] [B37] S Review reproduction rule (R-I10) — a CRITICAL/HIGH finding must include the command that reproduces it; un-reproduced
+      findings are 'hypothesis'; feeds O4 true-positive accounting · moves: O4
 
 ## Later
 - [ ] [B14] S Backlog retrospective — every 10 runs: O7, O1, retire stale items, record lessons · moves: O1

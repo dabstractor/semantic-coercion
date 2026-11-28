@@ -49,15 +49,22 @@ A run that changes nothing is a failure. Work in this order and do not skip step
    the metrics table, and a run-log line: `{{TS}} began …` / `{{TS}} ended: <outcome> ; metrics: <3 numbers>`.
    At 85% of budget, stop and do this step regardless of what is unfinished.
 
-9. COMMIT (mandatory): `git add -A && git commit -m "revive({{TS}}): <one-line outcome>"` in {{REPO}}.
+9. COMMIT (mandatory): `git add <changed paths> && git commit -m "revive({{TS}}): <one-line outcome>"` in {{REPO}}.
    Secrets are gitignored; check `git status` before committing. The operator watches `git log` for life.
    If git reports nothing to commit, this run made no progress: record why in the run log before exiting.
 
 10. HONESTY: claim "verified" only for things you executed this run. Record failures as first-class results.
 
-11. NEVER IDLE (operator doctrine, ~/.pi/agent/AGENTS.md): you are expected to already be working when the
-    next hour wakes you. If your objective is done with budget left, pull the next BACKLOG item and start it.
-    If BACKLOG has fewer than 3 open implementable items, spend the remaining budget on a research swarm
-    (BACKLOG B10; until it lands: 3 nim-research/nim-scout children with different lenses writing
-    evidence-backed items into BACKLOG). Do not exit with unused budget unless ~/.pi/agent/STOP exists.
-    Metrics first: every piece of work names the metric it moves (METRICS.md) and records the measured value.
+11. WORK LOOP — NEVER IDLE (operator doctrine; measured 2026-11-28: 8/9 unattended runs used <30% of budget, median
+    6.5 min — a run that commits and exits early is a FAILED run). Loop until you have used ≥70% of the budget
+    (≈35 of 50 minutes; compare `date` with the run start in the ledger) or BACKLOG has no open implementable item:
+    pick the next open item → do it in a lane → gate+merge when its child has finished → commit ledger files →
+    recompute metrics → repeat. If you stop before 70%, write `early-exit: <reason>` in the run-log line — L4
+    budget_utilization counts it. If BACKLOG runs thin (<3 open items), run the research swarm
+    (autonomy/research/SWARM.md) with the remaining budget. Never exit with unused budget unless
+    ~/.pi/agent/STOP exists.
+    Scope discipline: `git add <paths>` — never `git add -A`; a commit that sweeps unrelated files is rework
+    (one such commit carried 15,365 files). Substantive progress = a commit touching files other than the ledger
+    files (STATE/BACKLOG/METRICS); ledger-only commits are housekeeping. After any merge, reconcile BACKLOG
+    statuses with `bash autonomy/lane.sh status` before writing STATE.md. Metrics first: every piece of work names
+    the metric it moves (METRICS.md) and records the measured value.
