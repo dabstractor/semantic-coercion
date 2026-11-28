@@ -75,7 +75,7 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       cards are re-read by the next lane on the same item · moves: O3, O5
 - [ ] [B30] S Counter-metric column (R-A1) — every optimized metric in METRICS.md gets an independent outcome check; stop optimizing
       when they diverge (L4 vs P2, O4 vs O3, coverage vs rework) · moves: O6, O3
-- [ ] [B31] S Smoke on a cheap model (R-C8) — SC_REVIVE_SMOKE uses a dedicated small-model line in models.conf, never the 550B · moves: O9, O10
+- [x] [B31] S Smoke on a cheap model (R-C8) — SC_REVIVE_SMOKE uses a dedicated small-model line in models.conf, never the 550B · moves: O9, O10 · status: DONE 2026-11-28T15:38Z — models.conf adds nemotron-3-nano smoke probe line; sc-revive.sh uses it exclusively when SC_REVIVE_SMOKE=1; skill/ regenerated and byte-identical
 
 - [ ] [B32] S Evidence-based routing for implementation lanes (R-I3) — all 3 timed-out coders + the stalled critic ran Mistral
       Large 4 (nim-coder/nim-critic); run one bounded 10-min implementation fixture on nim-coder (Mistral) vs nim-coder with
