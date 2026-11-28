@@ -18,7 +18,10 @@ A run that changes nothing is a failure. Work in this order and do not skip step
        as an agent skill (SKILL.md + scripts) once it has run clean for a meaningful stretch.
    P2  Semantic coercion research: docs/PURPOSE.md and mdd-semantic-coercion-prd-v0.2.md (secondary).
 
-4. PICK exactly one bounded objective from STATE.md `next` (top unfinished) that fits the budget.
+4. PICK from autonomy/BACKLOG.md (not STATE.md `next`): the top item that is open, NOT in-flight, fits the
+   budget, and moves the most metric (METRICS.md). Never start an item marked in-flight — integrate or review
+   that lane instead (`git worktree list`). Implementation that writes files goes in its own work-tree lane:
+   `git worktree add ../semantic-coercion-<id> -b lane/<id>` — never edit main while a lane is open.
    Delegate to nim-* subagents per COMMS-PROTOCOL.md (briefId in every brief, no polling, native completion,
    one writer per directory). If a nim-* spawn fails because its provider has no key in this environment,
    do the work directly and record that in `blockers` — never stall waiting.
@@ -47,3 +50,10 @@ A run that changes nothing is a failure. Work in this order and do not skip step
    If git reports nothing to commit, this run made no progress: record why in the run log before exiting.
 
 10. HONESTY: claim "verified" only for things you executed this run. Record failures as first-class results.
+
+11. NEVER IDLE (operator doctrine, ~/.pi/agent/AGENTS.md): you are expected to already be working when the
+    next hour wakes you. If your objective is done with budget left, pull the next BACKLOG item and start it.
+    If BACKLOG has fewer than 3 open implementable items, spend the remaining budget on a research swarm
+    (BACKLOG B10; until it lands: 3 nim-research/nim-scout children with different lenses writing
+    evidence-backed items into BACKLOG). Do not exit with unused budget unless ~/.pi/agent/STOP exists.
+    Metrics first: every piece of work names the metric it moves (METRICS.md) and records the measured value.
