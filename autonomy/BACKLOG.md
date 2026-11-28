@@ -14,10 +14,9 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 - [x] [B19] S BRIEF lane etiquette — never write in a lane a live child owns; main commits limited to ledger files;
       use lane.sh new/gate/merge · done 2026-11-28T08:30Z
 - [x] [B20] S lane.sh clean path bug — lanes live in <parent>/sc-lanes/<id> (one convention) · done 2026-11-28T08:30Z
-- [ ] [B2] M Metrics framework v1 — registry (`metrics/registry.yaml`) driven collector for every `defined`
-      metric in METRICS.md, history snapshots, `metrics.py --all --format json|md`, trend in status.sh, tests ·
-      done when: every metric with a collector computes from real data, unmeasured ones say why, history appended
-      per run, tests pass · moves: O6, L3, L4, P3 · status: open — SPLIT after a 30-min lane timed out with zero output (brief too large): B2a registry+loader+2 collectors+tests [S] · B2b remaining collectors [M] · B2c history/trend+summary.sh [S] — NO WORK YET
+- [x] [B2a] S Metrics framework: registry+loader+2 collectors+tests — registry.yaml + registry.py loader + L3 gap_max_24h + L4 budget_utilization collectors + 25 unit tests · done when: pytest green on main, all 4 new metrics compute from real data · moves: O6, L3, L4, P3 · done 2026-11-28T14:20Z (merged 4 commits)
+- [ ] [B2b] M Metrics framework: remaining collectors — implement collectors for P1, P2, P3, O1-O8, R-* metrics from METRICS.md · done when: every 'defined' metric has a working collector · moves: O6, L3, L4, P3 · status: open
+- [ ] [B2c] S Metrics framework: history/trend+summary.sh — metrics_history.jsonl snapshots, trend (Δ24h, Δ7d) in status.sh · done when: history appended per run, status.sh shows trends · moves: O6, L3, L4, P3 · status: open
 - [ ] [B3] S Lane helper — `autonomy/lane.sh new|status|merge|clean` wrapping git worktrees with a validator
       gate before merge · done when: create → commit in lane → merge (gate passes/fails correctly) → clean, with
       tests · moves: O3, O2 · status: done — merged 9d77bfe, 19 checks — GATE PASSED, ready for parent merge
