@@ -28,6 +28,14 @@ for arg in "$@"; do
   esac
 done
 # Where units land: a temp dir for --dry-run (nothing installed), $UNIT_DIR otherwise.
+# B38 (incident 2026-11-28): live config may only be installed from the MAIN checkout. A linked git worktree
+# (a lane) may render with --dry-run or SC_REVIVE_NO_SYSTEMD=1, nothing else. Refuse loudly otherwise.
+_kit_gitdir="$(git -C "$KIT_DIR" rev-parse --absolute-git-dir 2>/dev/null || true)"
+_kit_common="$(git -C "$KIT_DIR" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+if [ -n "$_kit_gitdir" ] && [ -n "$_kit_common" ] && [ "$_kit_gitdir" != "$_kit_common" ] && [ "$DRY_RUN" != 1 ] && [ "$NO_SYSTEMD" != 1 ]; then
+  echo "REFUSED (B38): $KIT_DIR is a linked git worktree. Live config is installed only from the main checkout;" >&2
+  echo "            use --dry-run or SC_REVIVE_NO_SYSTEMD=1 from a lane. Nothing was touched." >&2; exit 3
+fi
 RENDER_DIR="$UNIT_DIR"; [ "$DRY_RUN" = 1 ] && RENDER_DIR="$(mktemp -d)"
 
 echo "== 1. validate scripts =="
