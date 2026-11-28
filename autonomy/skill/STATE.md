@@ -10,7 +10,7 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T15:41Z |
+| metric | definition / source | 2026-11-28T15:43Z |
 |---|---|---|
 | revival_coverage_24h | hours with ≥1 ok run / hours with ≥1 attempt (24h) | unmeasured |
 | revival_fail_streak | consecutive failed runs from heartbeat | unmeasured |
