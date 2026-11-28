@@ -45,6 +45,23 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       done when: a 30-request burst trips nothing · moves: R-cost
 - [ ] [B16] S Semantic-coercion research triage — 26 untracked research files from 2026-11-25: commit as WIP,
       write the P2 plan (what exists, what the PRD asks next) · done when: tree clean, plan in docs/ · moves: O2
+- [ ] [B17] M Skill packaging v2 — autonomy/skill/ is a FORK of revive/ (install.sh + BRIEF.md drifted within 3h;
+      its 04:05 relocation test wrote a non-JSON line into the live ledger, i.e. it shared the live state dir).
+      Make it GENERATED: `autonomy/package_skill.sh` renders skill/ from revive/* + templates and fails if skill/
+      differs from the rendered output; relocation test runs with SC_REVIVE_STATE=$(mktemp -d) and an isolated
+      session dir, never the live ledger/lock; SKILL.md validated against the pi skills doc format · done when:
+      identity test + isolated relocation test pass in CI · moves: O3, O2 · status: open
+      Review 2026-11-28 (14 findings, 3 blockers) fixes the spec: implement in revive/ FIRST, then generate skill/.
+      (1) install.sh: accept SC_REVIVE_STATE / SC_REVIVE_STOP_FILE / SC_REVIVE_WORK_REPO / --dry-run (no systemd,
+      cron, manifest); smoke test uses a throwaway STATE_DIR; cron install goes through --cron-line with a dry-run.
+      (2) tag/manifest: gate the tag move on `git rev-parse -q --verify HEAD`; if no commits, write manifest
+      `uninitialized` and have boot.sh skip integrity until the first commit+install (never an empty-hash manifest).
+      (3) manifest carries kit_rel_path; boot.sh verifies `revive-stable:<kit_rel_path>/<file>` — no hardcoded
+      autonomy/revive/. (4) boot.sh/cron line/units: one placeholder set (@@REPO@@, @@KIT_REL@@, @@CFG@@), %h only in
+      units, $HOME elsewhere. (5) SKILL.md frontmatter per docs/skills.md (allowed-tools syntax, description ≤1024);
+      body repo-agnostic; BRIEF.md/GOVERNANCE.md/STATE.md templated from source, never hand-edited copies.
+      (6) Relocation test: tmp dir + git init + no commits, dry-run install, then one commit + install, gate
+      verifies; all with isolated state. (7) package_skill.sh renders skill/ and the test asserts byte identity.
 
 ## Later
 - [ ] [B14] S Backlog retrospective — every 10 runs: O7, O1, retire stale items, record lessons · moves: O1

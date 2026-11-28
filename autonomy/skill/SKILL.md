@@ -4,6 +4,11 @@ description: "Autonomous agent revival kit — rules + tools so an agent and its
 allowed-tools: Bash(autonomy/revive/*), Bash(git:*), Bash(systemctl:*), Bash(crontab:*), Bash(python3:*), Bash(pi-bolt:*)
 ---
 
+> **STATUS (2026-11-28): SUPERSEDED — do not install this copy.** It is a hand-maintained fork of
+> `autonomy/revive/` that drifted within 3 hours (dropped the never-idle doctrine; relocation test
+> wrote into the live ledger). Tracked by BACKLOG B17: the skill will be GENERATED from revive/ and
+> identity-checked. Source of truth: autonomy/revive/ + AGENTS.md doctrine.
+
 # autonomy-kit
 
 **The kit that keeps an agent alive and pointed at the operator's goals — hour after hour, unattended.**
