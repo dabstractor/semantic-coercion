@@ -24,7 +24,14 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
 | auth_expiry_days | min days to expiry: 9.4 across 1 providers | 9.4 |
 
-## working_on — 20261128T120000 hourly recovery handoff (finalized 2026-11-28T17:45Z)
+## working_on — 20261128T140000 abnormal-run recovery (checkpoint 2026-11-28T19:07Z)
+- RESUMED from the unmatched 20261128T130000 began line (wrapper timeout rc=124). No newer crashes.json entries; STOP is absent.
+- OWN LANE: `lane/validation-stack` (`../sc-lanes/validation-stack`) is clean at a62439e and contains B40, B8, B38, B33, and B34. Former children are terminal; no live child owns it. The previously reported uncommitted diagnostic edit is now committed in 5f99eb2.
+- EXECUTED 2026-11-28T19:12Z in `../sc-lanes/validation-stack`: test_lane.sh PASS (including inherited-failure baseline fixture), 78 pytest PASS, package generation + shell tests PASS, relocation/live-config invariance PASS, and `bash autonomy/lane.sh gate validation-stack` PASS. Lane remains clean at a62439e; do not merge from the hourly run.
+- NEXT: B2b slice — implement the already-defined O11 gated_to_merge_latency collector with tests in a new lane, measure it from BACKLOG + git data, then continue with another open item if budget remains.
+- HOURLY MERGE GUARD remains in force: preserve a clean, gated integration branch for interactive merge; ledger-only commits stay on main.
+
+### Previous handoff — 20261128T120000 hourly recovery (finalized 2026-11-28T17:45Z)
 - LANDED IN LANES, NOT MAIN: B8 `lane/task-queue-integration` gate PASS (78 tests); B40 `lane/package-drift-fix` gate PASS (62 pytest + package/lane shell tests). B40 fixes nondeterministic timestamp drift and false `@@` placeholder failures; its two timestamp generations + `--check` executed successfully.
 - B33 `lane/lane-leases-integration`: test_lane.sh PASS; original gate failed only on pre-existing package drift, which B40 fixes. Re-gate after B40 merges.
 - ACTIVE AT HANDOFF: workflow c900a4a6-7aa1-451b-98ca-8a930d40f335. B34 child dd0e802d-af45-4f70-9464-ef2c8f05f5e3 owns `lane/gates-small-integration` (HEAD 94bf347, clean at 17:44); B38 child 9afb4898-0241-48c5-8b80-55cbc46c70cc owns `lane/b38-live-config-invariance` (uncommitted changes at 17:44). Investigate their status/output before any write; do not write either live lane.
@@ -154,3 +161,5 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 20261128T120000 began: recover fix-up workflow fac0b3ba; B33/B8 children completed and their tests pass, B34 timed out; salvage substantive work onto main-based lanes, gate/merge if permitted, recompute metrics, verify liveness.
 20261128T120000 ended: recovered B33/B8 into clean integration lanes; B8 gate PASS (78 tests); new B40 package-drift fix gate PASS (62 tests + deterministic check); B34/B38 children active at handoff; merge refused inside hourly run; status HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.28
 20261128T130000 began: recover killed workflow c900a4a6; B38 child completed and committed 774a68c, B34 child failed at parental kill but committed 94bf347; review/gate both plus B33, preserve validated lanes for interactive merge, then implement highest-value open item; verify metrics and liveness.
+20261128T130000 ended: abnormal wrapper timeout rc=124 after substantive lane commits; recovery resumed at 20261128T140000 from the validation-stack checkpoint.
+20261128T140000 began: recover validation-stack, execute its full validation and gate without merging, then continue with the highest-value open BACKLOG item; verify metrics and liveness.
