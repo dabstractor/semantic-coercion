@@ -30,7 +30,11 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
    metrics → package skill. Derive from AGENTS.md doctrine, COMMS-PROTOCOL.md, BRIEF.md, lessons below.
    (metrics.py landed in run 20261128T002446 — item 4 is done; fix its alert_path bug first, see blockers.)
 4. `autonomy/metrics.py`: compute every table metric from real data; wire into status.sh; ban hand-entered numbers.
-5. Keep the README failure matrix current; close every review finding with evidence.
+5. metrics.py fixes from design review 20261128B (do with unit tests, one commit): alert_path_healthy must treat
+   http(s):// values as configured (not os.path.exists); revival_coverage_24h denominator = hours with ≥1 run attempt
+   (not always 24); compute goal_metrics_defined and mdd_supervisor_cycle_success_24h instead of hardcoding;
+   hours_since_progress must scan whole-repo `revive(` commits (not only autonomy/); compare JSON booleans safely;
+   consider a webhook probe. Keep the README failure matrix current; close every review finding with evidence.
 6. Operator decision pending: legacy mdd supervisor (alive, failing every 5 min) — stop it or fix its provider.
 7. Skill packaging: SKILL.md + install.sh that works from a fresh directory (relocation test).
 
