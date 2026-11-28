@@ -10,18 +10,18 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T08:00Z |
+| metric | definition / source | 2026-11-28T09:00Z |
 |---|---|---|
-| revival_coverage_24h | 3h ok / 3h with attempts | 1.0 |
-| revival_fail_streak | heartbeat: 0 | 0 |
-| hours_since_progress | last: revive(20261128T020000): unit tests for metrics.py design-review fixes (28 tests passing) at 2026-11-28T07:17:46+00:00 | ~0 |
-| runs_with_progress_ratio_7d | 3/18 runs had progress | 0.17 |
-| goal_metrics_defined | parsed from STATE.md table (7 rows) | 0/7 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | MDD supervisor log dir not found | unmeasured |
-| alert_path_healthy | webhook file configured, no alert in 24h | configured_no_recent |
+| revival_coverage_24h | runs.jsonl — hours with ≥1 ok run / hours with ≥1 run attempt in last 24h | 1.0 (4h ok / 4h with attempts) |
+| revival_fail_streak | heartbeat — consecutive failed runs | 0 (heartbeat: 0) |
+| hours_since_progress | git log — hours since last autonomous revive( commit (whole repo scan) | ~0 (last: revive(20261128T080000): GOVERNANCE.md created with 47 rules; first 3 unattended runs verified at 2026-11-28T08:05:44+00:00) |
+| runs_with_progress_ratio_7d | runs.jsonl — runs with progress=true / total runs in last 7 days | 0.21 (4/19 runs had progress) |
+| goal_metrics_defined | STATE.md table — rows with both source and target defined | 0/7 table rows with source+target |
+| mdd_supervisor_cycle_success_24h | MDD supervisor logs — ok cycles / total cycles in last 24h | unmeasured (MDD supervisor log dir not found) |
+| alert_path_healthy | webhook configured (URL or file) + alert delivered in last 24h | configured_no_recent (webhook file configured, no alert in 24h) |
 
 ## working_on
-(none)
+Skill packaging: created autonomy/skill/ with SKILL.md + install.sh + all runtime files; relocation test passed (fresh dir install → HEALTHY)
 
 ## next (top first)
 1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session). DONE
@@ -30,7 +30,8 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
    metrics → package skill. Derive from AGENTS.md doctrine, COMMS-PROTOCOL.md, BRIEF.md, lessons below. DONE
 4. `autonomy/metrics.py`: unit tests for the design-review fixes (URL handling, coverage, whole-repo scan, bool compare). DONE
 5. Operator decision pending: legacy mdd supervisor (alive, failing every 5 min) — stop it or fix its provider.
-6. Skill packaging: SKILL.md + install.sh that works from a fresh directory (relocation test).
+6. Skill packaging: SKILL.md + install.sh that works from a fresh directory (relocation test). DONE
+7. Gate check: 7 consecutive HEALTHY unattended runs + 3 runs with measurable progress → package as installable pi package (GOVERNANCE.md G44).
 
 ## lessons (evidence-backed)
 - Provider keys sourced from shell env (NVIDIA_NIM_API_KEY, OPENROUTER_API_KEY) do not exist under
@@ -43,6 +44,7 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 - Unit tests for metrics.py design-review fixes (28 tests covering URL handling, coverage denominator,
   whole-repo revive( scan, safe bool compare, goal_metrics_defined/mdd) all pass — validates the fixes
   independently of the runtime environment.
+- Relocation-safe skill installer works: `mkdir /tmp/test && cd /tmp/test && git init && cp -r skill . && ./skill/install.sh` → HEALTHY status, timer enabled, cron line installed, manifest from revive-stable tag. Evidence: 2026-11-28T09:00Z test run.
 
 ## blockers
 - nim-* subagents pin `nvidia-nim/*` models; under systemd they resolve only if NVIDIA_NIM_API_KEY is in
@@ -69,3 +71,5 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 2026-11-28T07:18Z ended: run completed successfully; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.17.
 2026-11-28T08:00Z began: third unattended hourly run (03:00 EST) — create GOVERNANCE.md rules document; update STATE.md metrics and run log.
 2026-11-28T08:06Z ended: GOVERNANCE.md created (47 rules across 13 sections); first three unattended runs verified; STATE.md metrics recomputed; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.17.
+2026-11-28T09:00Z began: fourth unattended hourly run (04:00 EST) — skill packaging: create SKILL.md + install.sh + relocation test.
+2026-11-28T09:05Z ended: autonomy/skill/ created with SKILL.md, install.sh, all runtime files; relocation test passed (fresh dir → HEALTHY); STATE.md updated; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.21.
