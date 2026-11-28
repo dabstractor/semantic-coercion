@@ -8,7 +8,8 @@ goal: design metrics that define success, iterate to improve them, invent new me
 
 ```
 sc-revive.timer (systemd, OnCalendar *:00:00, Persistent)  ─┐
-crontab "0 * * * *" (independent daemon)                    ─┴─> revive/sc-revive.sh <timer|cron>
+crontab "0 * * * *" (independent daemon)                    ─┴─> ~/.config/sc-revive/boot.sh (integrity gate)
+                                                                 └─> revive/sc-revive.sh <timer|cron>
    └─ STOP file?        → honor operator stop, exit 0
    └─ flock busy?       → this hour's run is already going; exit 0
    └─ self-heal         → re-enable the timer, restore the cron line (each path repairs the other)
@@ -39,6 +40,7 @@ Machine off or suspended = reprieve; `Persistent=true` fires one catch-up run wh
 | failure | survives because |
 |---|---|
 | timer disabled / masked / unit edited by a bad run | cron still fires; script re-enables the timer (selfheal) |
+| a run corrupts, half-edits, or breaks the kit itself | `~/.config/sc-revive/boot.sh` (outside the repo) checks every kit file against a manifest of git tag `revive-stable` before each run and reverts; alerts if even that fails |
 | cron daemon dead or line deleted | timer still fires; script restores the line |
 | systemd user manager down | `Linger=yes` keeps it up; cron is independent |
 | reboot / power loss | enabled timer + Persistent + cron line; linger |

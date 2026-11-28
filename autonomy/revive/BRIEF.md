@@ -33,6 +33,9 @@ A run that changes nothing is a failure. Work in this order and do not skip step
    run autonomy/revive/install.sh, confirm status.sh is clean, and record it in the run log.
    Never stop or disable sc-revive.timer. Any edit to autonomy/revive/* must pass `bash -n` and
    `systemd-analyze --user verify` (after install.sh renders the units) before you finish.
+   Then COMMIT it and run autonomy/revive/install.sh: that refreshes the integrity manifest and moves the
+   `revive-stable` tag. An edit that is not committed + installed is reverted by the boot gate at the next
+   run — by design, so a broken run can never break its own revival.
 
 8. EXTERNALIZE (mandatory, and again before any long operation): update autonomy/STATE.md —
    `working_on` (what, which files), `next` (re-prioritized), `lessons`, `blockers` (bad news stated plainly),

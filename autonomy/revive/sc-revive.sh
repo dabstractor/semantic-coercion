@@ -30,7 +30,9 @@ SMOKE="${SC_REVIVE_SMOKE:-0}"
 cron_line() {  # single source of truth; install.sh and selfheal both call --cron-line
   # Run as a transient SERVICE (not a scope): when the script exits, systemd kills anything
   # the agent left behind (KillMode=control-group) — the same guarantee the timer path has.
-  echo "0 * * * * systemd-run --user --quiet --wait --collect --working-directory=$WORK_REPO $KIT_DIR/sc-revive.sh cron >> $LOG_DIR/cron.log 2>&1"; }
+  # Preferred: a transient SERVICE so the cgroup reaps anything the agent leaves behind. Fallback: if the user
+  # manager is unreachable, run directly (lock + timeout still apply; only orphan-reaping is lost).
+  echo "0 * * * * if systemctl --user show-environment >/dev/null 2>&1; then systemd-run --user --quiet --wait --collect --working-directory=$WORK_REPO $HOME/.config/sc-revive/boot.sh $KIT_DIR $WORK_REPO cron; else $HOME/.config/sc-revive/boot.sh $KIT_DIR $WORK_REPO cron; fi >> $LOG_DIR/cron.log 2>&1"; }
 if [ "${1:-}" = "--cron-line" ]; then cron_line; exit 0; fi
 TIMESTAMP="$(date +%Y%m%dT%H%M%S)"
 LOG="$LOG_DIR/revive-$TIMESTAMP.log"
@@ -38,6 +40,7 @@ mkdir -p "$LOG_DIR"
 
 log() { echo "$(date -u +%FT%TZ) [sc-revive:$TRIGGER] $*" | tee -a "$LOG" >&2; }
 now() { date +%s; }
+killtree() { local p="$1" sig="$2" c; for c in $(pgrep -P "$p" 2>/dev/null); do killtree "$c" "$sig"; done; kill "-$sig" "$p" 2>/dev/null; }
 ledger() { echo "$1" >> "$LEDGER"; }
 hb_get() { local v; v="$(python3 -c 'import json,sys
 try: print(json.load(open(sys.argv[1])).get(sys.argv[2], 0))
@@ -98,11 +101,11 @@ selfheal() {
   fi
   local line; line="$(cron_line)"
   if command -v crontab >/dev/null 2>&1; then
-    local n; n="$(crontab -l 2>/dev/null | grep -v '^#' | grep -c -F 'sc-revive.sh cron')"
+    local n; n="$(crontab -l 2>/dev/null | grep -v '^#' | grep -c -F -e 'revive/boot.sh' -e 'sc-revive.sh cron')"
     if [ "${n:-0}" != 1 ] || ! crontab -l 2>/dev/null | grep -Fqx -- "$line"; then   # not exactly one canonical line
       # Replace ANY stale/variant sc-revive line with the canonical one: this can never append duplicates.
       log "cron line missing or stale: restoring one canonical line"
-      crontab -l 2>/dev/null | grep -v -F 'sc-revive.sh cron' | { cat; echo "$line"; } | crontab - 2>/dev/null || log "FAILED to restore cron line"
+      crontab -l 2>/dev/null | grep -v -F -e 'sc-revive.sh cron' -e 'revive/boot.sh' | { cat; echo "$line"; } | crontab - 2>/dev/null || log "FAILED to restore cron line"
     fi
   fi
 }
@@ -136,10 +139,18 @@ while IFS='|' read -r BIN PROVIDER MODEL NOTE; do
   [ "$SMOKE" = 1 ] && MODEL="${MODEL%:*}"     # smoke: plain thinking level
   log "candidate: $BIN --provider $PROVIDER --model $MODEL  [$NOTE] budget_left=${LEFT}s"
   T0="$(now)"
+  # timeout is backgrounded so a STOP file appearing mid-run can end it immediately.
   timeout --kill-after=60s "$LEFT" "$BIN" -p "$PROMPT" \
-      --provider "$PROVIDER" --model "$MODEL" "${NAME_ARGS[@]}" 9>&- < /dev/null >> "$LOG" 2>&1   # 9>&- : children never inherit the lock
-  RC=$?; ELAPSED=$(( $(now) - T0 )); USED="$BIN|$PROVIDER|$MODEL"; TRIED="$TRIED $PROVIDER"
+      --provider "$PROVIDER" --model "$MODEL" "${NAME_ARGS[@]}" 9>&- < /dev/null >> "$LOG" 2>&1 &   # 9>&- : children never inherit the lock
+  TPID=$!
+  while kill -0 "$TPID" 2>/dev/null; do
+    if [ -e "$STOP_FILE" ]; then log "STOP appeared mid-run: terminating the agent now"; RESULT=stopped_by_operator; killtree "$TPID" TERM; fi
+    sleep 15
+  done
+  wait "$TPID"; RC=$?
+  ELAPSED=$(( $(now) - T0 )); USED="$BIN|$PROVIDER|$MODEL"; TRIED="$TRIED $PROVIDER"
   log "candidate finished rc=$RC elapsed=${ELAPSED}s"
+  if [ "$RESULT" = stopped_by_operator ]; then sleep 5; killtree "$TPID" KILL; break; fi   # operator stop beats everything
   [ "$RC" = 0 ] && { RESULT=ok; break; }
   # Fast-fail or slow plain failure: next candidate gets what is left of the budget.
   # Timed out / killed: the budget is gone, stop here.
@@ -153,6 +164,10 @@ PROGRESS=false
 if [ "$HEAD_AFTER" != "$HEAD_BEFORE" ] || [ "$STATE_FILE" -nt "$STATE_DIR/.run_start" ]; then PROGRESS=true; fi
 
 # ── Bookkeeping + alerts ─────────────────────────────────────────────────────
+if [ "$RESULT" = stopped_by_operator ]; then     # an operator stop is not a failure: no streak, no alert
+  ledger "{\"ts\":\"$(date -u +%FT%TZ)\",\"trigger\":\"$TRIGGER\",\"result\":\"stopped_by_operator\",\"rc\":$RC,\"elapsed_s\":$ELAPSED,\"log\":\"$LOG\"}"
+  log "RESULT=stopped_by_operator (operator stop honored mid-run)"; exit 0
+fi
 FAILS="$(( $(hb_get consecutive_fail) + 1 ))"; NOP=0
 if [ "$RESULT" = ok ]; then
   FAILS=0; NOP="$(( $(hb_get consecutive_noprogress) + 1 ))"

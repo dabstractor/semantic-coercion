@@ -14,7 +14,7 @@ EN="$(systemctl --user is-enabled sc-revive.timer 2>&1)"; AC="$(systemctl --user
 echo "  timer:            enabled=$EN active=$AC next=$(systemctl --user show sc-revive.timer -p NextElapseUSecRealtime --value 2>/dev/null) last_trigger=$(systemctl --user show sc-revive.timer -p LastTriggerUSec --value 2>/dev/null)"
 [ "$EN" = enabled ] || bad "timer not enabled"; [ "$AC" = active ] || bad "timer not active"
 if pgrep -x cron >/dev/null 2>&1 || pgrep -x crond >/dev/null 2>&1; then C=running; else C=NOT-RUNNING; bad "cron daemon not running (timer-only)"; fi
-CN="$(crontab -l 2>/dev/null | grep -v '^#' | grep -c -F 'sc-revive.sh cron')"; echo "  cron:             daemon=$C line_present=$CN"; [ "$CN" -ge 1 ] || bad "cron line missing"
+CN="$(crontab -l 2>/dev/null | grep -v '^#' | grep -c -F -e 'revive/boot.sh' -e 'sc-revive.sh cron')"; echo "  cron:             daemon=$C line_present=$CN"; [ "$CN" -ge 1 ] || bad "cron line missing"
 
 # ── Computed metrics (via metrics.py) ────────────────────────────────────────
 if [ -x "$METRICS_PY" ]; then
