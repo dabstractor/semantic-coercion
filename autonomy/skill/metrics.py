@@ -27,6 +27,7 @@ RUNS_FILE = STATE_DIR / "runs.jsonl"
 HEARTBEAT_FILE = STATE_DIR / "heartbeat"
 REPO_ROOT = Path(__file__).parent.parent
 CRASHES_FILE = Path.home() / ".pi/agent/crashes.json"
+METRICS_HISTORY_FILE = STATE_DIR / "metrics_history.jsonl"
 
 
 def read_runs() -> List[Dict[str, Any]]:
@@ -111,6 +112,58 @@ def compute_revival_fail_streak(runs: List[Dict], heartbeat: Dict) -> Tuple[int,
     """Consecutive failed runs from heartbeat (authoritative)."""
     streak = heartbeat.get('consecutive_fail', 0)
     return streak, f"heartbeat: {streak}"
+
+def compute_gap_max_24h(runs: List[Dict]) -> Tuple[float, str]:
+    """L3: max minutes between consecutive result==ok entries in last 24h."""
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(hours=24)
+
+    ok_runs = [r for r in runs
+               if parse_ts(r.get('ts', '')) and parse_ts(r.get('ts', '')) >= cutoff
+               and r.get('result') == 'ok']
+
+    if len(ok_runs) < 2:
+        return 0.0, "fewer than 2 ok runs in last 24h"
+
+    # Sort by timestamp and compute gaps
+    ok_runs_sorted = sorted(ok_runs, key=lambda r: parse_ts(r['ts']))
+    gaps = []
+    for i in range(len(ok_runs_sorted) - 1):
+        t1 = parse_ts(ok_runs_sorted[i]['ts'])
+        t2 = parse_ts(ok_runs_sorted[i + 1]['ts'])
+        if t1 and t2:
+            gap_min = (t2 - t1).total_seconds() / 60.0
+            gaps.append(gap_min)
+
+    if not gaps:
+        return 0.0, "no gap between ok runs"
+
+    max_gap = max(gaps)
+    return round(max_gap, 2), f"max gap: {max_gap:.1f} min between {len(gaps)} intervals"
+
+
+def compute_budget_utilization(runs: List[Dict]) -> Tuple[Dict, str]:
+    """L4: elapsed_s/3000 per timer run (smoke==0), report latest and mean."""
+    # Filter runs where smoke != 1 (smoke test runs excluded)
+    non_smoke_runs = [r for r in runs if r.get('smoke') != 1]
+
+    # Get runs with elapsed_s (timer runs)
+    elapsed_runs = [r for r in non_smoke_runs if 'elapsed_s' in r and r['elapsed_s'] > 0]
+
+    if not elapsed_runs:
+        return {'latest': 0.0, 'mean': 0.0}, "no elapsed timer runs found"
+
+    # Compute utilization = elapsed_s / 3000 per run
+    utilizations = [r['elapsed_s'] / 3000.0 for r in elapsed_runs]
+
+    # Sort by timestamp for latest
+    sorted_runs = sorted(elapsed_runs, key=lambda r: parse_ts(r.get('ts', '')) or datetime.min, reverse=True)
+    latest_util = utilizations[0] if utilizations else 0.0
+    mean_util = sum(utilizations) / len(utilizations) if utilizations else 0.0
+
+    result = {'latest': round(latest_util, 3), 'mean': round(mean_util, 3)}
+    return result, f"latest: {latest_util:.3f}, mean: {mean_util:.3f} across {len(utilizations)} runs"
+
 
 
 def compute_hours_since_progress(runs: List[Dict]) -> Tuple[str, str]:
@@ -298,6 +351,8 @@ def compute_all_metrics() -> Dict[str, Any]:
 
     coverage, cov_detail = compute_revival_coverage_24h(runs)
     fail_streak, fs_detail = compute_revival_fail_streak(runs, heartbeat)
+    gap_max, gap_detail = compute_gap_max_24h(runs)
+    budget_util, budget_detail = compute_budget_utilization(runs)
     hours_progress, hp_detail = compute_hours_since_progress(runs)
     progress_ratio, pr_detail = compute_runs_with_progress_ratio_7d(runs)
     goal_metrics, gm_detail = compute_goal_metrics_defined()
@@ -308,6 +363,8 @@ def compute_all_metrics() -> Dict[str, Any]:
     return {
         "revival_coverage_24h": {"value": coverage, "detail": cov_detail},
         "revival_fail_streak": {"value": fail_streak, "detail": fs_detail},
+        "gap_max_24h": {"value": gap_max, "detail": gap_detail},
+        "budget_utilization": {"value": budget_util, "detail": budget_detail},
         "hours_since_progress": {"value": hours_progress, "detail": hp_detail},
         "runs_with_progress_ratio_7d": {"value": progress_ratio, "detail": pr_detail},
         "goal_metrics_defined": {"value": goal_metrics, "detail": gm_detail},
@@ -328,6 +385,8 @@ def format_table(metrics: Dict) -> str:
     for key in [
         "revival_coverage_24h",
         "revival_fail_streak",
+        "gap_max_24h",
+        "budget_utilization",
         "hours_since_progress",
         "runs_with_progress_ratio_7d",
         "goal_metrics_defined",
@@ -360,6 +419,108 @@ def get_metric_value(metrics: Dict, key: str) -> str:
     return str(m.get('value', 'unmeasured'))
 
 
+def append_metrics_history(metrics: Dict) -> None:
+    """Append a metrics snapshot to the history file."""
+    snapshot = {
+        "ts": datetime.now(timezone.utc).isoformat(),
+    }
+    for key, value in metrics.items():
+        if key == "_meta":
+            continue
+        snapshot[key] = value.get('value')
+
+    METRICS_HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(METRICS_HISTORY_FILE, 'a') as f:
+        f.write(json.dumps(snapshot) + '\n')
+
+
+def compute_trends() -> Dict[str, Dict[str, Any]]:
+    """Compute Δ24h and Δ7d trends for each metric from history."""
+    if not METRICS_HISTORY_FILE.exists():
+        return {}
+
+    now = datetime.now(timezone.utc)
+    cutoff_24h = now - timedelta(hours=24)
+    cutoff_7d = now - timedelta(days=7)
+
+    history = []
+    with open(METRICS_HISTORY_FILE) as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                try:
+                    entry = json.loads(line)
+                    ts = parse_ts(entry.get('ts', ''))
+                    if ts:
+                        entry['_dt'] = ts
+                        history.append(entry)
+                except json.JSONDecodeError:
+                    pass
+
+    if not history:
+        return {}
+
+    # Sort by timestamp
+    history.sort(key=lambda x: x['_dt'])
+
+    # Get latest entry
+    latest = history[-1]
+
+    # Find entries closest to (but before) each cutoff
+    # We want the entry with the largest timestamp that's still <= cutoff
+    entry_24h = None
+    entry_7d = None
+    for entry in history:
+        if entry['_dt'] <= cutoff_24h:
+            entry_24h = entry  # Keep updating; last one before cutoff wins
+        if entry['_dt'] <= cutoff_7d:
+            entry_7d = entry
+
+    trends = {}
+    metric_keys = [k for k in latest.keys() if k not in ('ts', '_dt')]
+    for key in metric_keys:
+        latest_val = latest.get(key)
+        if latest_val is None:
+            continue
+
+        trend = {}
+        if entry_24h and key in entry_24h and entry_24h[key] is not None:
+            try:
+                delta = float(latest_val) - float(entry_24h[key])
+                trend['delta_24h'] = round(delta, 4)
+            except (ValueError, TypeError):
+                pass
+        if entry_7d and key in entry_7d and entry_7d[key] is not None:
+            try:
+                delta = float(latest_val) - float(entry_7d[key])
+                trend['delta_7d'] = round(delta, 4)
+            except (ValueError, TypeError):
+                pass
+
+        if trend:
+            trends[key] = trend
+
+    return trends
+
+
+def format_trends(trends: Dict) -> str:
+    """Format trends for status.sh output."""
+    if not trends:
+        return "  trends: (insufficient history)\n"
+    lines = ["  trends:"]
+    for key, trend in sorted(trends.items()):
+        parts = []
+        if 'delta_24h' in trend:
+            sign = '+' if trend['delta_24h'] > 0 else ''
+            parts.append(f"Δ24h: {sign}{trend['delta_24h']}")
+        if 'delta_7d' in trend:
+            sign = '+' if trend['delta_7d'] > 0 else ''
+            parts.append(f"Δ7d: {sign}{trend['delta_7d']}")
+        if parts:
+            lines.append(f"    {key}: {', '.join(parts)}")
+    return '\n'.join(lines) + '\n'
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser(description='Compute autonomy metrics from real data')
@@ -367,9 +528,31 @@ def main():
                         help='Output format: json (default), table (markdown rows), state (full STATE.md table)')
     parser.add_argument('--update-state', action='store_true',
                         help='Update STATE.md metrics table in place')
+    parser.add_argument('--collector', type=str, default=None,
+                        help='Comma-separated list of metrics to compute (e.g., L3,L4)')
     args = parser.parse_args()
 
+    # Allow ledger path override via environment variable
+    global STATE_DIR, RUNS_FILE
+    ledger_path = os.environ.get('SC_REVIVE_STATE') or str(STATE_DIR)
+    STATE_DIR = Path(ledger_path)
+    RUNS_FILE = STATE_DIR / "runs.jsonl"
+
     metrics = compute_all_metrics()
+
+    # Append to history (unless collector-only run)
+    if not args.collector:
+        append_metrics_history(metrics)
+
+    # Filter by collector if specified
+    if args.collector:
+        collector_map = {
+            'L3': 'gap_max_24h',
+            'L4': 'budget_utilization',
+        }
+        requested = [c.strip() for c in args.collector.split(',')]
+        metric_keys = [collector_map[c] for c in requested if c in collector_map]
+        metrics = {k: v for k, v in metrics.items() if k in metric_keys}
 
     if args.update_state:
         state_file = REPO_ROOT / "autonomy/STATE.md"

@@ -10,19 +10,21 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T13:07Z |
+| metric | definition / source | 2026-11-28T14:40Z |
 |---|---|---|
-| revival_coverage_24h | 8h ok / 8h with attempts | 1.0 |
+| revival_coverage_24h | 9h ok / 9h with attempts | 1.0 |
 | revival_fail_streak | heartbeat: 0 | 0 |
-| hours_since_progress | last: revive(20261128T0855Z): research swarm protocol (B10 in-flight), daily digest (B12), BRIEF step 12 at 2026-11-28T12:40:47+00:00 | ~0 |
-| runs_with_progress_ratio_7d | 8/26 runs had progress | 0.31 |
-| goal_metrics_defined | parsed from STATE.md table (8 rows) | 1/8 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | 0/280 cycles ok in 24h (fail streak: 280) | 0.00 |
+| gap_max_24h | max gap: 73.0 min between 22 intervals | 73.0 |
+| budget_utilization | latest: 0.149, mean: 0.150 across 10 runs | {'latest': 0.149, 'mean': 0.15} |
+| hours_since_progress | last: revive(20261128T1420Z): B2a merged at 2026-11-28T14:10:47+00:00 | ~0 |
+| runs_with_progress_ratio_7d | 9/28 runs had progress | 0.32 |
+| goal_metrics_defined | parsed from STATE.md table (10 rows) | 1/10 table rows with source+target |
+| mdd_supervisor_cycle_success_24h | 0/265 cycles ok in 24h (fail streak: 265) | 0.00 |
 | alert_path_healthy | webhook file configured, no alert in 24h | configured_no_recent |
-| consecutive_healthy_runs | runs.jsonl (timer only) — target: >=7 consecutive HEALTHY (G44 gate), current: 0 (broken by manual runs) | 0 |
+| consecutive_healthy_runs | runs.jsonl (timer only) — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
 
 ## working_on
-B3 lane gate passed — worktree-helper ready for merge; B4 roster-tools + B6 governance-review ready for merge; B2 metrics-framework + B5 mdd-audit need implementation in their lanes.
+B2a metrics-framework (registry+loader+L3/L4 collectors+25 tests) merged; B2c metrics-framework (history snapshots+trends+9 tests) merged; B2b remaining collectors need implementation; B3/B4/B6 lanes ready for parent merge; B5 mdd-audit needs implementation.
 
 ## next (top first)
 1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session). DONE
@@ -35,7 +37,7 @@ B3 lane gate passed — worktree-helper ready for merge; B4 roster-tools + B6 go
 7. Gate check: 7 consecutive HEALTHY unattended runs + 3 runs with measurable progress → package as installable pi package (GOVERNANCE.md G44). Current: 7/7 unattended HEALTHY, 7/3 progress — GATE SATISFIED.
 8. Package autonomy kit as installable pi package: nim-swarm skill (SKILL.md + install.sh + probe-first installer that curates SPECS against buyer's key). Done = fresh-machine install in ≤5 commands, verified on clean profile.
 9. Merge ready lanes (B3 worktree-helper, B4 roster-tools, B6 governance-review) — parent-only integration.
-10. Implement B2 metrics-framework in lane/metrics-framework: registry.yaml + collector + history + tests.
+10. Implement B2b metrics-framework: remaining collectors for P1, P2, P3, O1-O8, R-* metrics from METRICS.md.
 11. Implement B5 mdd-audit in lane/mdd-audit: MDD-LEGACY-AUDIT.md with keep/port/drop decisions.
 
 ## lessons (evidence-backed)
@@ -51,6 +53,13 @@ B3 lane gate passed — worktree-helper ready for merge; B4 roster-tools + B6 go
   independently of the runtime environment.
 - Relocation-safe skill installer works: `mkdir /tmp/test && cd /tmp/test && git init && cp -r skill . && ./skill/install.sh` → HEALTHY status, timer enabled, cron line installed, manifest from revive-stable tag. Evidence: 2026-11-28T09:00Z test run.
 
+## lessons (operator-session additions)
+- 2026-11-28 ~08:40Z: nim-coder (Mistral Large 4 1T) produced ZERO files in 4 of 5 implementation/critic runs today (30-min timeouts,
+  zero-output stall) while nim-patcher (Laguna), nim-planner (Step 5), nim-research (Kimi), nim-review (Ultra) all delivered.
+  Interim routing: implementation lanes use nim-patcher for bounded edits or nim-coder with model override
+  nvidia-nim/stepfun-ai/step-5-preview (B32 experiment) until the fixture eval (ROADMAP R1/R2) settles it. Steers queued
+  mid-run were never consumed (children ended first) — steer early or not at all.
+
 ## blockers
 - nim-* subagents pin `nvidia-nim/*` models; under systemd they resolve only if NVIDIA_NIM_API_KEY is in
   ~/.config/sc-revive/env (install.sh step 4 captures it when run from an interactive shell).
@@ -62,6 +71,12 @@ B3 lane gate passed — worktree-helper ready for merge; B4 roster-tools + B6 go
 ## run log (append one began/ended pair per run; never edit older lines)
 2026-11-28T13:00Z began: eighth unattended hourly run (08:00 EST) — B3 lane gate passed (worktree-helper), B4/B6 ready for merge, update STATE/BACKLOG, recompute metrics, begin B2 metrics-framework implementation in lane.
 2026-11-28T13:15Z ended: B3 gate passed (lane.sh + test_lane.sh committed, gate ok), B4 roster-tools + B6 governance-review committed and ready for merge, STATE/BACKLOG updated, metrics recomputed (coverage=1.0, fail_streak=0, progress_ratio=0.31); B2 metrics-framework + B5 mdd-audit still need implementation; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.31
+2026-11-28T14:02Z began: ninth unattended hourly run (09:00 EST) — B18 stale metrics tests + gate baseline (28/28 tests pass), recompute metrics, verify liveness, update ledger.
+2026-11-28T14:05Z ended: B18 done (tests aligned to current semantics, gate baseline established), STATE/BACKLOG updated, all 8 metrics from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 consecutive_healthy=7 progress_ratio=0.32
+2026-11-28T14:10Z began: tenth run (interactive) — B2a metrics-framework lane gate passed (53 tests), merged to main; update STATE/BACKLOG with 10 metrics; verify liveness.
+2026-11-28T14:20Z ended: B2a merged (registry.yaml + loader + L3 gap_max_24h + L4 budget_utilization + 25 tests); STATE/BACKLOG updated, 10 metrics from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 gap_max=73.0 budget_util=0.15 progress_ratio=0.32
+2026-11-28T14:30Z began: eleventh run (interactive) — B2c metrics-history lane gate passed (62 tests), merged to main; history snapshots + trends (Δ24h/Δ7d) + 9 new tests; update STATE/BACKLOG.
+2026-11-28T14:40Z ended: B2c merged (metrics_history.jsonl + compute_trends/format_trends + 9 tests); STATE/BACKLOG updated, 10 metrics from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 gap_max=73.0 budget_util=0.15 progress_ratio=0.32
 2026-11-28T05:30Z began: interactive session — root-caused 616-cycle MDD failure; built revive kit v1 (ledger created).
 2026-11-28T05:27Z ended: kit installed 05:14Z (timer next fire 06:00Z = 01:00 EST; cron line installed; keys captured).
   Verified by execution: smoke under systemd rc=0; STOP honored; overlap skipped; bogus provider skipped in 0s; bare cron env ok;
