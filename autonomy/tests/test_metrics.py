@@ -419,6 +419,164 @@ class TestParseTimestamp:
         assert metrics.parse_ts(None) is None
 
 
+
+class TestMetricsHistory:
+    """Test metrics history and trends functionality."""
+
+    def test_append_metrics_history_creates_file(self, tmp_path):
+        """append_metrics_history should create the history file with a snapshot."""
+        # Override the history file path
+        original_path = metrics.METRICS_HISTORY_FILE
+        metrics.METRICS_HISTORY_FILE = tmp_path / "metrics_history.jsonl"
+        
+        test_metrics = {
+            "revival_coverage_24h": {"value": 1.0, "detail": "test"},
+            "revival_fail_streak": {"value": 0, "detail": "test"},
+            "_meta": {"computed_at": "2026-11-28T00:00:00Z", "runs_analyzed": 10},
+        }
+        
+        metrics.append_metrics_history(test_metrics)
+        
+        # Verify file exists and has content
+        assert metrics.METRICS_HISTORY_FILE.exists()
+        with open(metrics.METRICS_HISTORY_FILE) as f:
+            lines = f.readlines()
+        assert len(lines) == 1
+        entry = json.loads(lines[0])
+        assert "ts" in entry
+        assert entry["revival_coverage_24h"] == 1.0
+        assert entry["revival_fail_streak"] == 0
+        assert "_meta" not in entry  # _meta should be excluded
+        
+        # Restore
+        metrics.METRICS_HISTORY_FILE = original_path
+
+    def test_append_metrics_history_appends(self, tmp_path):
+        """Multiple calls should append to the same file."""
+        original_path = metrics.METRICS_HISTORY_FILE
+        metrics.METRICS_HISTORY_FILE = tmp_path / "metrics_history.jsonl"
+        
+        metrics.append_metrics_history({"metric_a": {"value": 1}, "_meta": {}})
+        metrics.append_metrics_history({"metric_a": {"value": 2}, "_meta": {}})
+        
+        with open(metrics.METRICS_HISTORY_FILE) as f:
+            lines = f.readlines()
+        assert len(lines) == 2
+        entry1 = json.loads(lines[0])
+        entry2 = json.loads(lines[1])
+        assert entry1["metric_a"] == 1
+        assert entry2["metric_a"] == 2
+        
+        metrics.METRICS_HISTORY_FILE = original_path
+
+    def test_compute_trends_empty_history(self, tmp_path):
+        """compute_trends should return empty dict when no history file."""
+        original_path = metrics.METRICS_HISTORY_FILE
+        metrics.METRICS_HISTORY_FILE = tmp_path / "nonexistent.jsonl"
+        
+        trends = metrics.compute_trends()
+        assert trends == {}
+        
+        metrics.METRICS_HISTORY_FILE = original_path
+
+    def test_compute_trends_insufficient_data(self, tmp_path):
+        """compute_trends should return empty dict when only current entry exists."""
+        original_path = metrics.METRICS_HISTORY_FILE
+        metrics.METRICS_HISTORY_FILE = tmp_path / "metrics_history.jsonl"
+        
+        # Write only current entry
+        with open(metrics.METRICS_HISTORY_FILE, 'w') as f:
+            f.write(json.dumps({"ts": datetime.now(timezone.utc).isoformat(), "metric_a": 1.0}) + "\n")
+        
+        trends = metrics.compute_trends()
+        assert trends == {}
+        
+        metrics.METRICS_HISTORY_FILE = original_path
+
+    def test_compute_trends_24h_delta(self, tmp_path):
+        """compute_trends should compute Δ24h when history has old entry."""
+        original_path = metrics.METRICS_HISTORY_FILE
+        metrics.METRICS_HISTORY_FILE = tmp_path / "metrics_history.jsonl"
+        
+        now = datetime.now(timezone.utc)
+        old_ts = (now - timedelta(hours=25)).isoformat()
+        current_ts = now.isoformat()
+        
+        with open(metrics.METRICS_HISTORY_FILE, 'w') as f:
+            f.write(json.dumps({"ts": old_ts, "metric_a": 1.0, "metric_b": 5}) + "\n")
+            f.write(json.dumps({"ts": current_ts, "metric_a": 2.0, "metric_b": 3}) + "\n")
+        
+        trends = metrics.compute_trends()
+        assert "metric_a" in trends
+        assert trends["metric_a"]["delta_24h"] == 1.0  # 2.0 - 1.0
+        assert "metric_b" in trends
+        assert trends["metric_b"]["delta_24h"] == -2.0  # 3 - 5
+        
+        metrics.METRICS_HISTORY_FILE = original_path
+
+    def test_compute_trends_7d_delta(self, tmp_path):
+        """compute_trends should compute Δ7d when history has week-old entry."""
+        original_path = metrics.METRICS_HISTORY_FILE
+        metrics.METRICS_HISTORY_FILE = tmp_path / "metrics_history.jsonl"
+        
+        now = datetime.now(timezone.utc)
+        old_ts_24h = (now - timedelta(hours=25)).isoformat()  # 25h ago - for 24h delta
+        old_ts_7d = (now - timedelta(days=8)).isoformat()     # 8d ago - for 7d delta
+        current_ts = now.isoformat()
+        
+        with open(metrics.METRICS_HISTORY_FILE, 'w') as f:
+            f.write(json.dumps({"ts": old_ts_7d, "metric_a": 10.0}) + "\n")
+            f.write(json.dumps({"ts": old_ts_24h, "metric_a": 12.0}) + "\n")
+            f.write(json.dumps({"ts": current_ts, "metric_a": 15.0}) + "\n")
+        
+        trends = metrics.compute_trends()
+        assert "metric_a" in trends
+        assert trends["metric_a"]["delta_24h"] == 3.0   # 15.0 - 12.0 (from 25h ago)
+        assert trends["metric_a"]["delta_7d"] == 5.0    # 15.0 - 10.0 (from 8d ago)
+        
+        metrics.METRICS_HISTORY_FILE = original_path
+
+    def test_compute_trends_skips_non_numeric(self, tmp_path):
+        """compute_trends should skip non-numeric values like strings."""
+        original_path = metrics.METRICS_HISTORY_FILE
+        metrics.METRICS_HISTORY_FILE = tmp_path / "metrics_history.jsonl"
+        
+        now = datetime.now(timezone.utc)
+        old_ts = (now - timedelta(hours=25)).isoformat()
+        current_ts = now.isoformat()
+        
+        with open(metrics.METRICS_HISTORY_FILE, 'w') as f:
+            f.write(json.dumps({"ts": old_ts, "metric_a": 1.0, "metric_b": "unmeasured"}) + "\n")
+            f.write(json.dumps({"ts": current_ts, "metric_a": 2.0, "metric_b": "healthy"}) + "\n")
+        
+        trends = metrics.compute_trends()
+        assert "metric_a" in trends
+        assert "metric_b" not in trends  # String values should be skipped
+        
+        metrics.METRICS_HISTORY_FILE = original_path
+
+
+class TestFormatTrends:
+    """Test format_trends output."""
+
+    def test_format_trends_empty(self):
+        """format_trends should return placeholder for empty trends."""
+        result = metrics.format_trends({})
+        assert "insufficient history" in result
+
+    def test_format_trends_with_deltas(self):
+        """format_trends should format deltas with signs."""
+        trends = {
+            "metric_a": {"delta_24h": 0.5, "delta_7d": -1.2},
+            "metric_b": {"delta_24h": -0.3},
+        }
+        result = metrics.format_trends(trends)
+        assert "Δ24h: +0.5" in result
+        assert "Δ7d: -1.2" in result
+        assert "Δ24h: -0.3" in result
+
+
+
 if __name__ == "__main__":
     import pytest
     pytest.main([__file__, "-v"])
