@@ -19,9 +19,13 @@ A run that changes nothing is a failure. Work in this order and do not skip step
    P2  Semantic coercion research: docs/PURPOSE.md and mdd-semantic-coercion-prd-v0.2.md (secondary).
 
 4. PICK from autonomy/BACKLOG.md (not STATE.md `next`): the top item that is open, NOT in-flight, fits the
-   budget, and moves the most metric (METRICS.md). Never start an item marked in-flight — integrate or review
-   that lane instead (`git worktree list`). Implementation that writes files goes in its own work-tree lane:
-   `git worktree add ../semantic-coercion-<id> -b lane/<id>` — never edit main while a lane is open.
+   budget, and moves the most metric (METRICS.md). Never start an item marked in-flight. Implementation that
+   writes files goes in its own lane: `bash autonomy/lane.sh new <id>` (creates ../sc-lanes/<id> on lane/<id>).
+   LANE ETIQUETTE (hard rules): never write or commit inside a lane worktree that a live child owns — review it
+   from main with `git diff main...lane/<id>` and `git show`, nothing else. Your own commits on main are limited
+   to the ledger files (STATE.md, BACKLOG.md, METRICS.md, autonomy/docs run notes); everything else lands via a
+   lane and `bash autonomy/lane.sh gate <id> && bash autonomy/lane.sh merge <id>` only after the lane's child
+   has completed (its handoff is in BACKLOG or the subagent notice). Merge with a dirty main is refused.
    Delegate to nim-* subagents per COMMS-PROTOCOL.md (briefId in every brief, no polling, native completion,
    one writer per directory). If a nim-* spawn fails because its provider has no key in this environment,
    do the work directly and record that in `blockers` — never stall waiting.

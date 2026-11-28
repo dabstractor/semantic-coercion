@@ -7,25 +7,32 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 `- [ ] [ID] size Title — what · done when: … · moves: METRICS ids · status: open|in-flight(<lane>)|blocked(<why>)`
 
 ## Now (this wave — in flight)
+- [ ] [B18] S Stale metrics tests + gate baseline — 3 tests in autonomy/tests/test_metrics.py fail on main after
+      7c1831a (detail text, 0.67 vs unmeasured, table line count); align tests to current semantics or retire the
+      legacy-MDD metric (supervisor stopped 2026-11-28); make lane.sh gate fail only on NEW failures vs main ·
+      done when: pytest green on main and a lane that changes no tests cannot fail on pre-existing ones · moves: O3, O6
+- [x] [B19] S BRIEF lane etiquette — never write in a lane a live child owns; main commits limited to ledger files;
+      use lane.sh new/gate/merge · done 2026-11-28T08:30Z
+- [x] [B20] S lane.sh clean path bug — lanes live in <parent>/sc-lanes/<id> (one convention) · done 2026-11-28T08:30Z
 - [ ] [B2] M Metrics framework v1 — registry (`metrics/registry.yaml`) driven collector for every `defined`
       metric in METRICS.md, history snapshots, `metrics.py --all --format json|md`, trend in status.sh, tests ·
       done when: every metric with a collector computes from real data, unmeasured ones say why, history appended
-      per run, tests pass · moves: O6, L3, L4, P3 · status: in-flight(lane/metrics-framework) — NO WORK YET
+      per run, tests pass · moves: O6, L3, L4, P3 · status: open — SPLIT after a 30-min lane timed out with zero output (brief too large): B2a registry+loader+2 collectors+tests [S] · B2b remaining collectors [M] · B2c history/trend+summary.sh [S] — NO WORK YET
 - [ ] [B3] S Lane helper — `autonomy/lane.sh new|status|merge|clean` wrapping git worktrees with a validator
       gate before merge · done when: create → commit in lane → merge (gate passes/fails correctly) → clean, with
-      tests · moves: O3, O2 · status: in-flight(lane/worktree-helper) — GATE PASSED, ready for parent merge
+      tests · moves: O3, O2 · status: done — merged 9d77bfe, 19 checks — GATE PASSED, ready for parent merge
 - [ ] [B4] M Roster + tools matrix — `ROSTER.md` (process → role → existing nim-* coverage → gaps → proposed
       agents with model-by-evidence) and `TOOLS.md` (per role: tools, skills, docs, env) · done when: every
       process has ≥1 role, every role has its tools/skills named, every gap has an owner · moves: O6 ·
-      status: in-flight(lane/roster-tools) — COMMITTED, ready for parent merge
+      status: done — merged; ROSTER.md (5 full/3 partial/2 none) + TOOLS.md (10 gaps) — COMMITTED, ready for parent merge
 - [ ] [B5] M Legacy MDD audit — `docs/MDD-LEGACY-AUDIT.md`: reusable assets in ~/projects/mdd (task queue,
       reconcile, cycle semantics, specs), what broke and why, migration plan into this kit · done when: each
-      asset marked keep/port/drop with evidence · moves: O3 · status: in-flight(lane/mdd-audit) — NO WORK YET
+      asset marked keep/port/drop with evidence · moves: O3 · status: done — autonomy/docs/MDD-LEGACY-AUDIT.md (4 keep/7 port/9 drop) — NO WORK YET
 - [ ] [B6] S GOVERNANCE.md review — 47 rules written by an unattended run: contradictions with AGENTS.md,
       unmeasurable rules, missing doctrine (never-idle, metrics-first, research swarm, work-tree lanes) ·
-      done when: exact edits proposed as a patch · moves: O4, O5 · status: in-flight(lane/governance-review) — COMMITTED, ready for parent merge
+      done when: exact edits proposed as a patch · moves: O4, O5 · status: blocked(proposed — autonomy/docs/GOVERNANCE.proposed.patch; operator approval required per G46; strip trailing whitespace to pass gate) — COMMITTED, ready for parent merge
 - [ ] [B7] M Integrate B2–B6 — validator gate, merge to main, re-run install.sh (tag), update STATE/BACKLOG ·
-      done when: main is green, tag moved, status HEALTHY · moves: O1, O3 · status: blocked(parent integrates after
+      done when: main is green, tag moved, status HEALTHY · moves: O1, O3 · status: open (wave-1 integrated except B2/B6; next: B2a, B17, B18) — originally: blocked(parent integrates after
       lanes B2–B6 land and pass review; do NOT merge partial lanes from an hourly run)
 
 ## Next

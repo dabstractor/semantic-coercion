@@ -19,7 +19,7 @@ MAIN_BRANCH="${SC_LANE_MAIN_BRANCH:-main}"
 
 self_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 MAIN="$(git -C "$self_dir" rev-parse --show-toplevel)"
-LANES_ROOT="$(dirname "$MAIN")"
+LANES_ROOT="$(dirname "$MAIN")/sc-lanes"; mkdir -p "$LANES_ROOT" 2>/dev/null   # one convention: <parent-of-repo>/sc-lanes/<id>
 
 err() { printf 'lane.sh: error: %s\n' "$*" >&2; }
 die() { err "$@"; exit 1; }
