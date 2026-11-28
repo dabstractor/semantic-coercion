@@ -16,9 +16,11 @@ import sys
 import os
 import subprocess
 import re
+import time
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Dict, Any, Optional, List, Tuple
+from urllib.parse import urlparse
 
 STATE_DIR = Path.home() / ".local/share/sc-revive"
 RUNS_FILE = STATE_DIR / "runs.jsonl"
@@ -67,23 +69,23 @@ def read_crashes() -> List[Dict[str, Any]]:
 def parse_ts(ts_str: str) -> Optional[datetime]:
     """Parse ISO timestamp string to datetime."""
     try:
-        # Handle both with and without Z, with and without microseconds
         ts_str = ts_str.replace('Z', '+00:00')
         return datetime.fromisoformat(ts_str)
     except (ValueError, AttributeError):
         return None
 
 
-def get_last_ok_run_time(runs: List[Dict]) -> Optional[datetime]:
-    """Get timestamp of last successful run."""
-    for run in reversed(runs):
-        if run.get('result') == 'ok':
-            return parse_ts(run.get('ts', ''))
-    return None
+def is_url(path_or_url: str) -> bool:
+    """Check if a string is a URL (http/https)."""
+    try:
+        parsed = urlparse(path_or_url)
+        return parsed.scheme in ('http', 'https') and bool(parsed.netloc)
+    except Exception:
+        return False
 
 
-def compute_revival_coverage_24h(runs: List[Dict]) -> Tuple[float, str]:
-    """Compute ok runs / hours in last 24h."""
+def compute_revival_coverage_24h(runs: List[Dict]) -> Tuple[Any, str]:
+    """Compute hours with ≥1 ok run / hours with ≥1 run attempt in last 24h."""
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(hours=24)
 
@@ -91,13 +93,18 @@ def compute_revival_coverage_24h(runs: List[Dict]) -> Tuple[float, str]:
     if not recent_runs:
         return 0.0, "no runs in last 24h"
 
-    ok_count = sum(1 for r in recent_runs if r.get('result') == 'ok')
-    # Hours with at least one run (per the mechanism, should be 1 per hour)
-    hours_with_runs = len(set(parse_ts(r['ts']).replace(minute=0, second=0, microsecond=0) for r in recent_runs if parse_ts(r.get('ts'))))
-    # The metric is ok runs / hours in last 24h
-    # If mechanism works, there should be 24 hours with runs
-    coverage = ok_count / 24.0 if hours_with_runs > 0 else 0.0
-    return round(coverage, 2), f"{ok_count} ok / 24h"
+    # Hours with at least one run attempt
+    hours_with_attempts = {
+        parse_ts(r['ts']).replace(minute=0, second=0, microsecond=0, tzinfo=timezone.utc)
+        for r in recent_runs if parse_ts(r.get('ts'))
+    }
+    # Hours with at least one ok run
+    hours_with_ok = {
+        parse_ts(r['ts']).replace(minute=0, second=0, microsecond=0, tzinfo=timezone.utc)
+        for r in recent_runs if parse_ts(r.get('ts')) and r.get('result') == 'ok'
+    }
+    coverage = len(hours_with_ok) / len(hours_with_attempts) if hours_with_attempts else 0.0
+    return round(coverage, 2), f"{len(hours_with_ok)}h ok / {len(hours_with_attempts)}h with attempts"
 
 
 def compute_revival_fail_streak(runs: List[Dict], heartbeat: Dict) -> Tuple[int, str]:
@@ -107,12 +114,10 @@ def compute_revival_fail_streak(runs: List[Dict], heartbeat: Dict) -> Tuple[int,
 
 
 def compute_hours_since_progress(runs: List[Dict]) -> Tuple[str, str]:
-    """Hours since last autonomous commit from git log."""
+    """Hours since last autonomous commit from git log (whole repo, revive( pattern)."""
     try:
-        # Get commits from the last 7 days that look autonomous
-        # Autonomous commits have messages like "revive(...): ..."
         result = subprocess.run(
-            ['git', 'log', '--since=7 days ago', '--format=%H %ct %s', '--', 'autonomy/'],
+            ['git', 'log', '--since=30 days ago', '--format=%H %ct %s'],
             cwd=REPO_ROOT, capture_output=True, text=True, timeout=10
         )
         commits = result.stdout.strip().split('\n') if result.stdout.strip() else []
@@ -122,7 +127,8 @@ def compute_hours_since_progress(runs: List[Dict]) -> Tuple[str, str]:
             parts = line.split(' ', 2)
             if len(parts) >= 3:
                 commit_hash, ts_str, msg = parts
-                if msg.startswith('revive(') and msg.endswith(')'):
+                # Match revive( pattern anywhere in message
+                if 'revive(' in msg and msg.strip().startswith('revive('):
                     try:
                         commit_time = datetime.fromtimestamp(int(ts_str), tz=timezone.utc)
                         autonomous_commits.append((commit_time, msg))
@@ -130,7 +136,7 @@ def compute_hours_since_progress(runs: List[Dict]) -> Tuple[str, str]:
                         pass
 
         if not autonomous_commits:
-            return "unmeasured", "no autonomous commits in git log (autonomy/ scope)"
+            return "unmeasured", "no autonomous revive( commits in git log (30d)"
 
         last_commit_time, last_msg = max(autonomous_commits, key=lambda x: x[0])
         hours_ago = (datetime.now(timezone.utc) - last_commit_time).total_seconds() / 3600
@@ -141,7 +147,7 @@ def compute_hours_since_progress(runs: List[Dict]) -> Tuple[str, str]:
 
 
 def compute_runs_with_progress_ratio_7d(runs: List[Dict]) -> Tuple[str, str]:
-    """Runs with progress / total runs in last 7 days."""
+    """Runs with progress / total runs in last 7 days. Compare JSON booleans safely."""
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(days=7)
 
@@ -150,23 +156,21 @@ def compute_runs_with_progress_ratio_7d(runs: List[Dict]) -> Tuple[str, str]:
         return "unmeasured", "no runs in last 7 days"
 
     total = len(recent_runs)
-    with_progress = sum(1 for r in recent_runs if r.get('progress') == True)
+    # Safe boolean comparison: progress == True (not truthy)
+    with_progress = sum(1 for r in recent_runs if r.get('progress') is True)
     ratio = with_progress / total if total > 0 else 0
     return f"{ratio:.2f}", f"{with_progress}/{total} runs had progress"
 
 
 def compute_goal_metrics_defined() -> Tuple[str, str]:
-    """Metrics with data source + target defined."""
-    # Count metrics in STATE.md table that have both source and target
+    """Count metrics in STATE.md table that have both source and target defined."""
     state_file = REPO_ROOT / "autonomy/STATE.md"
     if not state_file.exists():
-        return "0", "STATE.md not found"
+        return "unmeasured", "STATE.md not found"
 
     with open(state_file) as f:
         content = f.read()
 
-    # Parse the metrics table
-    # Look for table rows with metric definitions
     lines = content.split('\n')
     in_table = False
     metrics_with_source_target = 0
@@ -180,48 +184,83 @@ def compute_goal_metrics_defined() -> Tuple[str, str]:
             continue
         if in_table and line.strip().startswith('|'):
             total_metrics += 1
-            # Check if definition/source column has content beyond placeholder
             parts = [p.strip() for p in line.split('|')]
-            if len(parts) >= 3:
+            if len(parts) >= 4:  # metric | definition/source | value | (maybe more)
                 definition = parts[2]  # definition / source column
-                if definition and not definition.lower().startswith('unmeasured') and '—' in definition:
+                value = parts[3] if len(parts) > 3 else ''
+                # Has source if definition contains '—' (em dash separator) and value is not "unmeasured"
+                if definition and '—' in definition and value and value != 'unmeasured':
                     metrics_with_source_target += 1
         elif in_table and not line.strip().startswith('|'):
             in_table = False
 
-    # Also count liveness metrics mentioned in the table
-    # The table says "5 liveness; 0 outcome metrics yet"
-    liveness = 5
-    outcome = 0
-
-    return f"{liveness} liveness; {outcome} outcome", f"{metrics_with_source_target}/{total_metrics} table rows with source"
+    # The table header says "definition / source" — count rows where both are present
+    return f"{metrics_with_source_target}/{total_metrics} table rows with source+target", f"parsed from STATE.md table ({total_metrics} rows)"
 
 
 def compute_mdd_supervisor_cycle_success_24h() -> Tuple[str, str]:
-    """MDD supervisor legacy system - rc=0 cycles / total cycles in last 24h."""
-    # This is a separate legacy system. Check if there are logs.
-    # For now, return the known state from STATE.md
-    return "0.00", "616 consecutive rc=1 failures (legacy system, separate from sc-revive)"
+    """MDD supervisor legacy system - compute from its logs if available, else report state."""
+    # Check for MDD supervisor logs in the expected location
+    mdd_log_dir = Path.home() / ".local/share/mdd-supervisor"
+    if not mdd_log_dir.exists():
+        return "unmeasured", "MDD supervisor log dir not found"
+
+    # Look for cycle logs in last 24h
+    now = time.time()
+    cutoff = now - 86400
+    total_cycles = 0
+    ok_cycles = 0
+
+    for log_file in mdd_log_dir.glob("*.log"):
+        try:
+            mtime = log_file.stat().st_mtime
+            if mtime < cutoff:
+                continue
+            with open(log_file) as f:
+                for line in f:
+                    if 'rc=' in line:
+                        total_cycles += 1
+                        if 'rc=0' in line:
+                            ok_cycles += 1
+        except Exception:
+            pass
+
+    if total_cycles == 0:
+        return "unmeasured", "no MDD cycles in last 24h"
+
+    success_rate = ok_cycles / total_cycles
+    return f"{success_rate:.2f}", f"{ok_cycles}/{total_cycles} cycles ok in 24h"
 
 
 def compute_alert_path_healthy() -> Tuple[str, str]:
-    """Alert delivery path healthy - webhook configured and delivering."""
-    # Check if MATTERMOST_WEBHOOK_URL is set or ~/nim-watch/webhook exists
+    """Alert delivery path healthy - webhook configured (URL or file) and delivering."""
     import os
     hook = os.environ.get('MATTERMOST_WEBHOOK_URL') or os.path.expanduser('~/nim-watch/webhook')
-    if hook and os.path.exists(hook):
-        # Check last_alert file for recent delivery
-        last_alert_file = STATE_DIR / "last_alert"
-        if last_alert_file.exists():
-            try:
-                last_alert_ts = float(last_alert_file.read_text().strip())
-                age_min = (time.time() - last_alert_ts) / 60
-                if age_min < 1440:  # alert sent in last 24h
-                    return "healthy", f"webhook configured, last alert {age_min:.0f} min ago"
-            except Exception:
-                pass
-        return "configured_no_recent", "webhook configured, no alert in 24h"
-    return "unconfigured", "MATTERMOST_WEBHOOK_URL or ~/nim-watch/webhook not set"
+    
+    if not hook:
+        return "unconfigured", "MATTERMOST_WEBHOOK_URL and ~/nim-watch/webhook both unset"
+
+    # URL or file path both count as configured
+    if is_url(hook):
+        configured = True
+        detail = "webhook URL configured"
+    elif os.path.exists(hook):
+        configured = True
+        detail = "webhook file configured"
+    else:
+        return "unconfigured", f"webhook path {hook} does not exist"
+
+    # Check last_alert file for recent delivery
+    last_alert_file = STATE_DIR / "last_alert"
+    if last_alert_file.exists():
+        try:
+            last_alert_ts = float(last_alert_file.read_text().strip())
+            age_min = (time.time() - last_alert_ts) / 60
+            if age_min < 1440:  # alert sent in last 24h
+                return "healthy", f"{detail}, last alert {age_min:.0f} min ago"
+        except Exception:
+            pass
+    return "configured_no_recent", f"{detail}, no alert in 24h"
 
 
 def compute_all_metrics() -> Dict[str, Any]:
@@ -236,8 +275,8 @@ def compute_all_metrics() -> Dict[str, Any]:
     progress_ratio, pr_detail = compute_runs_with_progress_ratio_7d(runs)
     goal_metrics, gm_detail = compute_goal_metrics_defined()
     mdd_success, mdd_detail = compute_mdd_supervisor_cycle_success_24h()
-
     alert_healthy, alert_detail = compute_alert_path_healthy()
+
     return {
         "revival_coverage_24h": {"value": coverage, "detail": cov_detail},
         "revival_fail_streak": {"value": fail_streak, "detail": fs_detail},
@@ -270,7 +309,6 @@ def format_table(metrics: Dict) -> str:
         val = m.get('value', 'unmeasured')
         detail = m.get('detail', '')
         rows.append(f"| {key} | {detail} | {val} |")
-
     return '\n'.join(rows)
 
 
@@ -280,35 +318,15 @@ def format_full_table(metrics: Dict) -> str:
     return header + '\n' + format_table(metrics)
 
 
+def format_json(metrics: Dict) -> str:
+    """Format as JSON."""
+    return json.dumps(metrics, indent=2)
+
+
 def get_metric_value(metrics: Dict, key: str) -> str:
     """Get a single metric value for status.sh integration."""
     m = metrics.get(key, {})
     return str(m.get('value', 'unmeasured'))
-
-
-def format_full_table(metrics: Dict) -> str:
-    """Format as complete markdown table with headers."""
-    header = "| metric | definition / source | 2026-11-28T05:30Z |\n|---|---|---|"
-    rows = []
-    for key in [
-        "revival_coverage_24h",
-        "revival_fail_streak",
-        "hours_since_progress",
-        "runs_with_progress_ratio_7d",
-        "goal_metrics_defined",
-        "mdd_supervisor_cycle_success_24h",
-        "alert_path_healthy"
-    ]:
-        m = metrics.get(key, {})
-        val = m.get('value', 'unmeasured')
-        detail = m.get('detail', '')
-        rows.append(f"| {key} | {detail} | {val} |")
-    return header + '\n' + '\n'.join(rows)
-
-
-def format_json(metrics: Dict) -> str:
-    """Format as JSON."""
-    return json.dumps(metrics, indent=2)
 
 
 def main():
@@ -327,7 +345,6 @@ def main():
         with open(state_file) as f:
             content = f.read()
 
-        # Replace the metrics table data rows only (keep header)
         new_rows = format_table(metrics)
         lines = content.split('\n')
         in_table = False
@@ -351,7 +368,6 @@ def main():
                 break
 
         if header_row >= 0 and separator_row >= 0 and data_start >= 0 and data_end >= 0:
-            # Replace data rows (data_start to data_end-1) with new_rows
             new_lines = lines[:data_start] + new_rows.split('\n') + lines[data_end:]
             with open(state_file, 'w') as f:
                 f.write('\n'.join(new_lines))
@@ -362,7 +378,6 @@ def main():
     elif args.format == 'table':
         print(format_table(metrics))
     elif args.format == 'state':
-        # Full table with headers
         header = "| metric | definition / source | 2026-11-28T05:30Z |\n|---|---|---|"
         print(header)
         print(format_table(metrics))

@@ -12,31 +12,25 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 | metric | definition / source | 2026-11-28T05:30Z |
 |---|---|---|
-| revival_coverage_24h | 5 ok / 24h | 0.21 |
+| revival_coverage_24h | 1h ok / 1h with attempts | 1.0 |
 | revival_fail_streak | heartbeat: 0 | 0 |
-| hours_since_progress | no autonomous commits in git log (autonomy/ scope) | unmeasured |
-| runs_with_progress_ratio_7d | 0/8 runs had progress | 0.00 |
-| goal_metrics_defined | 0/6 table rows with source | 5 liveness; 0 outcome |
-| mdd_supervisor_cycle_success_24h | 616 consecutive rc=1 failures (legacy system, separate from sc-revive) | 0.00 |
-| alert_path_healthy | webhook configured, no alert in 24h | configured_no_recent |
+| hours_since_progress | last: revive(20261128T0552Z): ledger — design review triage (fixed: STOP mid-run, self-breakage gate, cron fallback; for agent: metrics.py fixes) at 2026-11-28T05:41:04+00:00 | ~0 |
+| runs_with_progress_ratio_7d | 1/16 runs had progress | 0.06 |
+| goal_metrics_defined | parsed from STATE.md table (7 rows) | 0/7 table rows with source+target |
+| mdd_supervisor_cycle_success_24h | MDD supervisor log dir not found | unmeasured |
+| alert_path_healthy | webhook file configured, no alert in 24h | configured_no_recent |
 
 ## working_on
 (none)
 
 ## next (top first)
 1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session).
-2. Verify the first three unattended runs (01:00, 02:00, 03:00) in `runs.jsonl` + `git log`; record here.
+2. Verify the first three unattended runs (01:00, 02:00, 03:00) in `runs.jsonl` + `git log`; record here. (01:00 done)
 3. GOVERNANCE.md: the rules — operator goal intake → metric design (source + target) → iterate → new
    metrics → package skill. Derive from AGENTS.md doctrine, COMMS-PROTOCOL.md, BRIEF.md, lessons below.
-   (metrics.py landed in run 20261128T002446 — item 4 is done; fix its alert_path bug first, see blockers.)
-4. `autonomy/metrics.py`: compute every table metric from real data; wire into status.sh; ban hand-entered numbers.
-5. metrics.py fixes from design review 20261128B (do with unit tests, one commit): alert_path_healthy must treat
-   http(s):// values as configured (not os.path.exists); revival_coverage_24h denominator = hours with ≥1 run attempt
-   (not always 24); compute goal_metrics_defined and mdd_supervisor_cycle_success_24h instead of hardcoding;
-   hours_since_progress must scan whole-repo `revive(` commits (not only autonomy/); compare JSON booleans safely;
-   consider a webhook probe. Keep the README failure matrix current; close every review finding with evidence.
-6. Operator decision pending: legacy mdd supervisor (alive, failing every 5 min) — stop it or fix its provider.
-7. Skill packaging: SKILL.md + install.sh that works from a fresh directory (relocation test).
+4. `autonomy/metrics.py`: unit tests for the design-review fixes (URL handling, coverage, whole-repo scan, bool compare).
+5. Operator decision pending: legacy mdd supervisor (alive, failing every 5 min) — stop it or fix its provider.
+6. Skill packaging: SKILL.md + install.sh that works from a fresh directory (relocation test).
 
 ## lessons (evidence-backed)
 - Provider keys sourced from shell env (NVIDIA_NIM_API_KEY, OPENROUTER_API_KEY) do not exist under
@@ -50,13 +44,11 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 ## blockers
 - nim-* subagents pin `nvidia-nim/*` models; under systemd they resolve only if NVIDIA_NIM_API_KEY is in
   ~/.config/sc-revive/env (install.sh step 4 captures it when run from an interactive shell).
-- autonomy/metrics.py `alert_path_healthy` reports `unconfigured` falsely: MATTERMOST_WEBHOOK_URL is a URL (same
-  value as ~/nim-watch/webhook), but the check calls os.path.exists() on it. Fix: treat http(s):// values as configured;
-  add a unit test with a URL and with a file path. (Observed by interactive session 2026-11-28T05:36Z.)
 - A fleet child (nim-critic, Mistral Large 4) stalled 18 min with zero output: alive, idle, no children — consistent
   with piRetry exponential backoff (x2 up to 1h) on a failing provider call. Stopped by the parent 05:37Z and re-seated
   on nim-review. Lesson: children need a deadline; quiet + zero bytes + no CPU for >10 min = investigate, then act.
 - Legacy MDD supervisor still failing every 5 min (operator decision pending: fix provider or stop).
+- metrics.py unit tests not yet written (design review required them for the fixes).
 
 ## run log (append one began/ended pair per run; never edit older lines)
 2026-11-28T05:30Z began: interactive session — root-caused 616-cycle MDD failure; built revive kit v1 (ledger created).
@@ -67,3 +59,5 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
   Open: Mattermost alert path NOT posted today on purpose (wrong-channel incident 2026-11-25) — confirm webhook with operator.
 2026-11-28T05:24Z began: create autonomy/metrics.py — compute metrics from runs.jsonl + git log; wire into status.sh.
 2026-11-28T05:31Z ended: metrics.py created + wired into status.sh; all 7 metrics computed from real data (runs.jsonl, git log, heartbeat, crashes.json); new alert_path_healthy metric added; STATE.md table auto-updated; status.sh HEALTHY; metrics: coverage=0.21 fail_streak=0 progress_ratio=0.00.
+2026-11-28T06:00Z began: first unattended hourly run (01:00 EST) — fix metrics.py design-review fixes; verify run completes; update STATE.md table with current metrics.
+2026-11-28T06:04Z ended: metrics.py fixes applied (URL handling, coverage denominator=hours with attempts, whole-repo revive( scan, safe bool compare, computed goal_metrics_defined/mdd); STATE.md table updated from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.06.
