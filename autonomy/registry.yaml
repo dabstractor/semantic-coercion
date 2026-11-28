@@ -1,0 +1,19 @@
+# Metrics registry for L3 and L4 metrics
+# See autonomy/METRICS.md for full specification
+
+metrics:
+  - id: gap_max_24h
+    question: longest stretch with no successful run
+    formula: max(ts_ok[i+1] − ts_ok[i])
+    source: runs.jsonl
+    collector: metrics.py
+    target: ≤ 66 min while machine is on
+    status: defined
+
+  - id: budget_utilization
+    question: was the hour's budget used productively?
+    formula: elapsed / budget (per run), plus whether the run ended because the backlog ran dry
+    source: runs.jsonl + STATE
+    collector: metrics.py
+    target: 0.3–0.9; never "exited early, idle"
+    status: defined
