@@ -18,7 +18,14 @@ A run that changes nothing is a failure. Work in this order and do not skip step
        as an agent skill (SKILL.md + scripts) once it has run clean for a meaningful stretch.
    P2  Semantic coercion research: docs/PURPOSE.md and mdd-semantic-coercion-prd-v0.2.md (secondary).
 
-4. PICK exactly one bounded objective from STATE.md `next` (top unfinished) that fits the budget.
+4. PICK from autonomy/BACKLOG.md (not STATE.md `next`): the top item that is open, NOT in-flight, fits the
+   budget, and moves the most metric (METRICS.md). Never start an item marked in-flight. Implementation that
+   writes files goes in its own lane: `bash autonomy/lane.sh new <id>` (creates ../sc-lanes/<id> on lane/<id>).
+   LANE ETIQUETTE (hard rules): never write or commit inside a lane worktree that a live child owns — review it
+   from main with `git diff main...lane/<id>` and `git show`, nothing else. Your own commits on main are limited
+   to the ledger files (STATE.md, BACKLOG.md, METRICS.md, autonomy/docs run notes); everything else lands via a
+   lane and `bash autonomy/lane.sh gate <id> && bash autonomy/lane.sh merge <id>` only after the lane's child
+   has completed (its handoff is in BACKLOG or the subagent notice). Merge with a dirty main is refused.
    Delegate to nim-* subagents per COMMS-PROTOCOL.md (briefId in every brief, no polling, native completion,
    one writer per directory). If a nim-* spawn fails because its provider has no key in this environment,
    do the work directly and record that in `blockers` — never stall waiting.
@@ -42,8 +49,22 @@ A run that changes nothing is a failure. Work in this order and do not skip step
    the metrics table, and a run-log line: `{{TS}} began …` / `{{TS}} ended: <outcome> ; metrics: <3 numbers>`.
    At 85% of budget, stop and do this step regardless of what is unfinished.
 
-9. COMMIT (mandatory): `git add -A && git commit -m "revive({{TS}}): <one-line outcome>"` in {{REPO}}.
+9. COMMIT (mandatory): `git add <changed paths> && git commit -m "revive({{TS}}): <one-line outcome>"` in {{REPO}}.
    Secrets are gitignored; check `git status` before committing. The operator watches `git log` for life.
    If git reports nothing to commit, this run made no progress: record why in the run log before exiting.
 
 10. HONESTY: claim "verified" only for things you executed this run. Record failures as first-class results.
+
+11. WORK LOOP — NEVER IDLE (operator doctrine; measured 2026-11-28: 8/9 unattended runs used <30% of budget, median
+    6.5 min — a run that commits and exits early is a FAILED run). Loop until you have used ≥70% of the budget
+    (≈35 of 50 minutes; compare `date` with the run start in the ledger) or BACKLOG has no open implementable item:
+    pick the next open item → do it in a lane → gate+merge when its child has finished → commit ledger files →
+    recompute metrics → repeat. If you stop before 70%, write `early-exit: <reason>` in the run-log line — L4
+    budget_utilization counts it. If BACKLOG runs thin (<3 open items), run the research swarm
+    (autonomy/research/SWARM.md) with the remaining budget. Never exit with unused budget unless
+    ~/.pi/agent/STOP exists.
+    Scope discipline: `git add <paths>` — never `git add -A`; a commit that sweeps unrelated files is rework
+    (one such commit carried 15,365 files). Substantive progress = a commit touching files other than the ledger
+    files (STATE/BACKLOG/METRICS); ledger-only commits are housekeeping. After any merge, reconcile BACKLOG
+    statuses with `bash autonomy/lane.sh status` before writing STATE.md. Metrics first: every piece of work names
+    the metric it moves (METRICS.md) and records the measured value.
