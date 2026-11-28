@@ -200,36 +200,63 @@ def compute_goal_metrics_defined() -> Tuple[str, str]:
 
 def compute_mdd_supervisor_cycle_success_24h() -> Tuple[str, str]:
     """MDD supervisor legacy system - compute from its logs if available, else report state."""
-    # Check for MDD supervisor logs in the expected location
-    mdd_log_dir = Path.home() / ".local/share/mdd-supervisor"
-    if not mdd_log_dir.exists():
-        return "unmeasured", "MDD supervisor log dir not found"
+    # Check for MDD supervisor logs in the actual location
+    mdd_log_dir = Path.home() / ".local/share/mdd"
+    supervisor_log = mdd_log_dir / "logs" / "supervisor.log"
+    if not supervisor_log.exists():
+        return "unmeasured", "MDD supervisor log not found"
 
-    # Look for cycle logs in last 24h
+    # Parse supervisor.log for cycles in last 24h
     now = time.time()
     cutoff = now - 86400
     total_cycles = 0
     ok_cycles = 0
 
-    for log_file in mdd_log_dir.glob("*.log"):
-        try:
-            mtime = log_file.stat().st_mtime
-            if mtime < cutoff:
-                continue
-            with open(log_file) as f:
-                for line in f:
-                    if 'rc=' in line:
+    try:
+        with open(supervisor_log) as f:
+            for line in f:
+                # Parse timestamp from line: "2026-11-28T10:59:58Z [supervisor] starting cycle #946..."
+                if '[supervisor]' in line and ('starting cycle' in line or ('cycle #' in line and 'finished' in line)):
+                    # Extract timestamp
+                    ts_str = line.split('Z')[0] + 'Z'
+                    try:
+                        log_time = datetime.fromisoformat(ts_str.replace('Z', '+00:00'))
+                        if log_time.timestamp() < cutoff:
+                            continue
+                    except (ValueError, AttributeError):
+                        continue
+                    
+                    if 'finished' in line and 'rc=' in line:
                         total_cycles += 1
                         if 'rc=0' in line:
                             ok_cycles += 1
-        except Exception:
-            pass
+    except Exception:
+        pass
 
     if total_cycles == 0:
         return "unmeasured", "no MDD cycles in last 24h"
 
     success_rate = ok_cycles / total_cycles
-    return f"{success_rate:.2f}", f"{ok_cycles}/{total_cycles} cycles ok in 24h"
+    return f"{success_rate:.2f}", f"{ok_cycles}/{total_cycles} cycles ok in 24h (fail streak: {total_cycles - ok_cycles})"
+
+
+def compute_consecutive_healthy_runs() -> Tuple[str, str]:
+    """Consecutive unattended HEALTHY runs - tracks G44 gate progress (target: 7)."""
+    runs = read_runs()
+    if not runs:
+        return "unmeasured", "runs.jsonl — no runs"
+
+    # Sort by timestamp descending
+    runs_sorted = sorted(runs, key=lambda r: parse_ts(r.get('ts', '')) or datetime.min, reverse=True)
+    
+    consecutive = 0
+    for run in runs_sorted:
+        if run.get('result') == 'ok' and run.get('smoke') != 1:
+            consecutive += 1
+        else:
+            break
+    
+    return str(consecutive), f"runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: {consecutive}"
 
 
 def compute_alert_path_healthy() -> Tuple[str, str]:
@@ -276,6 +303,7 @@ def compute_all_metrics() -> Dict[str, Any]:
     goal_metrics, gm_detail = compute_goal_metrics_defined()
     mdd_success, mdd_detail = compute_mdd_supervisor_cycle_success_24h()
     alert_healthy, alert_detail = compute_alert_path_healthy()
+    consecutive_healthy, ch_detail = compute_consecutive_healthy_runs()
 
     return {
         "revival_coverage_24h": {"value": coverage, "detail": cov_detail},
@@ -285,6 +313,7 @@ def compute_all_metrics() -> Dict[str, Any]:
         "goal_metrics_defined": {"value": goal_metrics, "detail": gm_detail},
         "mdd_supervisor_cycle_success_24h": {"value": mdd_success, "detail": mdd_detail},
         "alert_path_healthy": {"value": alert_healthy, "detail": alert_detail},
+        "consecutive_healthy_runs": {"value": consecutive_healthy, "detail": ch_detail},
         "_meta": {
             "computed_at": datetime.now(timezone.utc).isoformat(),
             "runs_analyzed": len(runs),
@@ -303,7 +332,8 @@ def format_table(metrics: Dict) -> str:
         "runs_with_progress_ratio_7d",
         "goal_metrics_defined",
         "mdd_supervisor_cycle_success_24h",
-        "alert_path_healthy"
+        "alert_path_healthy",
+        "consecutive_healthy_runs"
     ]:
         m = metrics.get(key, {})
         val = m.get('value', 'unmeasured')
@@ -314,7 +344,8 @@ def format_table(metrics: Dict) -> str:
 
 def format_full_table(metrics: Dict) -> str:
     """Format as complete markdown table with headers."""
-    header = "| metric | definition / source | 2026-11-28T05:30Z |\n|---|---|---|"
+    timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+    header = f"| metric | definition / source | {timestamp} |\n|---|---|---|"
     return header + '\n' + format_table(metrics)
 
 
@@ -368,6 +399,9 @@ def main():
                 break
 
         if header_row >= 0 and separator_row >= 0 and data_start >= 0 and data_end >= 0:
+            # Update header timestamp
+            timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+            lines[header_row] = f"| metric | definition / source | {timestamp} |"
             new_lines = lines[:data_start] + new_rows.split('\n') + lines[data_end:]
             with open(state_file, 'w') as f:
                 f.write('\n'.join(new_lines))
@@ -378,9 +412,7 @@ def main():
     elif args.format == 'table':
         print(format_table(metrics))
     elif args.format == 'state':
-        header = "| metric | definition / source | 2026-11-28T05:30Z |\n|---|---|---|"
-        print(header)
-        print(format_table(metrics))
+        print(format_full_table(metrics))
     else:
         print(format_json(metrics))
 

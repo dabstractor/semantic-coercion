@@ -10,18 +10,19 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T10:00Z |
+| metric | definition / source | 2026-11-28T11:06Z |
 |---|---|---|
-| revival_coverage_24h | runs.jsonl — hours with ≥1 ok run / hours with ≥1 run attempt in last 24h | 1.0 (5h ok / 5h with attempts) |
-| revival_fail_streak | heartbeat — consecutive failed runs | 0 (heartbeat: 0) |
-| hours_since_progress | git log — hours since last autonomous revive( commit (whole repo scan) | ~0 (last: revive(20261128T090000): skill packaging — SKILL.md + relocation-safe install.sh; fresh-dir test HEALTHY at 2026-11-28T09:05:50+00:00) |
-| runs_with_progress_ratio_7d | runs.jsonl — runs with progress=true / total runs in last 7 days | 0.25 (5/20 runs had progress) |
-| goal_metrics_defined | STATE.md table — rows with both source and target defined | 6/7 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | MDD supervisor logs — ok cycles / total cycles in last 24h | unmeasured (MDD supervisor log dir not found) |
-| alert_path_healthy | webhook configured (URL or file) + alert delivered in last 24h | configured_no_recent (webhook file configured, no alert in 24h) |
+| revival_coverage_24h | 6h ok / 6h with attempts | 1.0 |
+| revival_fail_streak | heartbeat: 0 | 0 |
+| hours_since_progress | last: revive(20261128T100000): 5th unattended HEALTHY run — metrics recomputed, ledger updated, 5/7 gate progress at 2026-11-28T10:03:48+00:00 | ~1 |
+| runs_with_progress_ratio_7d | 6/21 runs had progress | 0.29 |
+| goal_metrics_defined | parsed from STATE.md table (8 rows) | 2/8 table rows with source+target |
+| mdd_supervisor_cycle_success_24h | 0/286 cycles ok in 24h (fail streak: 286) | 0.00 |
+| alert_path_healthy | webhook file configured, no alert in 24h | configured_no_recent |
+| consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 5 | 5 |
 
 ## working_on
-Fifth unattended hourly run (05:00 EST / 10:00 UTC) — recompute metrics from real data, verify liveness (status.sh HEALTHY), update ledger, commit progress.
+Sixth unattended hourly run (06:00 EST / 11:00 UTC) — fix MDD supervisor metric source, add consecutive_healthy_runs metric (G44 gate tracking), recompute all metrics, verify liveness, update ledger, commit progress.
 
 ## next (top first)
 1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session). DONE
@@ -75,3 +76,5 @@ Fifth unattended hourly run (05:00 EST / 10:00 UTC) — recompute metrics from r
 2026-11-28T09:05Z ended: autonomy/skill/ created with SKILL.md, install.sh, all runtime files; relocation test passed (fresh dir → HEALTHY); STATE.md updated; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.21.
 2026-11-28T10:00Z began: fifth unattended hourly run (05:00 EST) — recompute metrics from real data, verify liveness, update ledger, commit progress.
 2026-11-28T10:03Z ended: STATE.md metrics recomputed from real data (runs.jsonl, git log); status.sh HEALTHY; 5th consecutive unattended HEALTHY run; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.25.
+2026-11-28T11:00Z began: sixth unattended hourly run (06:00 EST) — fix MDD supervisor metric source, add consecutive_healthy_runs metric (G44 gate tracking), recompute all metrics, verify liveness, update ledger, commit progress.
+2026-11-28T11:06Z ended: MDD supervisor metric now measured (0/286 cycles ok, 0.00 success rate); new consecutive_healthy_runs metric tracks G44 gate (5/7); all 8 metrics from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 consecutive_healthy=5.
