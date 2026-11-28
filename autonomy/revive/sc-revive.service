@@ -1,0 +1,19 @@
+[Unit]
+Description=sc-revive: one bounded autonomous agent run (hourly, on the hour)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=@@REPO@@
+# systemd gives a minimal env; shell profile exports do NOT exist here.
+Environment=HOME=%h
+Environment=PATH=%h/.local/bin:%h/bin:/usr/local/bin:/usr/bin:/bin
+# Provider keys that are env-sourced (NVIDIA_NIM_API_KEY, OPENROUTER_API_KEY) live here (0600).
+EnvironmentFile=-%h/.config/sc-revive/env
+ExecStart=@@REPO@@/autonomy/revive/sc-revive.sh timer
+# The script's own `timeout` (BUDGET_MIN) fires first; TimeoutStartSec is the backstop
+# (RuntimeMaxSec is ignored for Type=oneshot) so a hung run never blocks the next hour.
+TimeoutStartSec=58min
+TimeoutStopSec=90s
+KillMode=control-group
