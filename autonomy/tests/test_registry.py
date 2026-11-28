@@ -35,7 +35,7 @@ metrics:
             f.write(yaml_content)
             f.flush()
             metrics, errors = registry.load_registry(Path(f.name))
-        
+
         Path(f.name).unlink()
         assert len(errors) == 0
         assert len(metrics) == 1
@@ -64,7 +64,7 @@ metrics:
             f.write(yaml_content)
             f.flush()
             metrics, errors = registry.load_registry(Path(f.name))
-        
+
         Path(f.name).unlink()
         assert len(errors) == 0
         assert len(metrics) == 2
@@ -99,7 +99,7 @@ metrics:
             f.write(yaml_content)
             f.flush()
             metrics, errors = registry.load_registry(Path(f.name))
-        
+
         Path(f.name).unlink()
         assert len(errors) == 0
         assert len(metrics) == 3
@@ -127,7 +127,7 @@ metrics:
             f.write(yaml_content)
             f.flush()
             metrics, errors = registry.load_registry(Path(f.name))
-        
+
         Path(f.name).unlink()
         assert len(errors) > 0
         assert any('YAML' in e or 'parsing' in e or 'mapping' in e.lower() for e in errors)
@@ -142,7 +142,7 @@ other_key:
             f.write(yaml_content)
             f.flush()
             metrics, errors = registry.load_registry(Path(f.name))
-        
+
         Path(f.name).unlink()
         assert len(errors) == 1
         assert 'metrics' in errors[0]
@@ -156,7 +156,7 @@ metrics: "not a list"
             f.write(yaml_content)
             f.flush()
             metrics, errors = registry.load_registry(Path(f.name))
-        
+
         Path(f.name).unlink()
         assert len(errors) == 1
         assert 'must be a list' in errors[0]
@@ -184,7 +184,7 @@ metrics:
             f.write(yaml_content)
             f.flush()
             metrics, errors = registry.load_registry(Path(f.name))
-        
+
         Path(f.name).unlink()
         assert len(errors) == 1
         assert 'Duplicate' in errors[0]
@@ -205,7 +205,7 @@ metrics:
             f.write(yaml_content)
             f.flush()
             metrics, errors = registry.load_registry(Path(f.name))
-        
+
         Path(f.name).unlink()
         assert len(errors) == 1
         assert 'invalid status' in errors[0].lower()
@@ -221,7 +221,7 @@ metrics:
             f.write(yaml_content)
             f.flush()
             metrics, errors = registry.load_registry(Path(f.name))
-        
+
         Path(f.name).unlink()
         assert len(errors) > 0
         # Should report multiple missing fields
@@ -255,7 +255,7 @@ metrics:
             f.write(yaml_content)
             f.flush()
             result = registry.get_metric_by_id('find_me', Path(f.name))
-        
+
         Path(f.name).unlink()
         assert result is not None
         assert result['id'] == 'find_me'
@@ -276,7 +276,7 @@ metrics:
             f.write(yaml_content)
             f.flush()
             result = registry.get_metric_by_id('not_exists', Path(f.name))
-        
+
         Path(f.name).unlink()
         assert result is None
 
@@ -288,7 +288,7 @@ class TestRealRegistry:
         """Should successfully load the actual autonomy/registry.yaml."""
         registry_path = Path(__file__).parent.parent / 'registry.yaml'
         metrics, errors = registry.load_registry(registry_path)
-        
+
         assert len(errors) == 0, f"Errors loading registry: {errors}"
         assert len(metrics) == 2
 
@@ -296,7 +296,7 @@ class TestRealRegistry:
         """Should find gap_max_24h and budget_utilization in actual registry."""
         registry_path = Path(__file__).parent.parent / 'registry.yaml'
         metrics, errors = registry.load_registry(registry_path)
-        
+
         ids = [m['id'] for m in metrics]
         assert 'gap_max_24h' in ids
         assert 'budget_utilization' in ids
@@ -305,7 +305,7 @@ class TestRealRegistry:
         """Should confirm both L3 and L4 have 'defined' status."""
         registry_path = Path(__file__).parent.parent / 'registry.yaml'
         metrics, errors = registry.load_registry(registry_path)
-        
+
         for m in metrics:
             assert m['status'] == 'defined'
 
