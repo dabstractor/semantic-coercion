@@ -7,6 +7,9 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 `- [ ] [ID] size Title — what · done when: … · moves: METRICS ids · status: open|in-flight(<lane>)|blocked(<why>)`
 
 ## Now (this wave — in flight)
+- [ ] [B39] S Context-guard TUI banner — pi extension (~/.pi/agent/extensions/context-guard.ts): on assistant turn end read
+      message.usage.totalTokens; ≥75% of CONTEXT_LIMIT (400K) → visible WARN banner each turn, ≥100% → HARD banner + one-line
+      instruction to write the handoff and end · done when: banner shows in a real session at ≥300K · moves: O3, O8
 - [ ] [B38] S Live-config invariance (incident 2026-11-28 10:00–11:13 EST) — a relocation test/install run from inside a lane
       overwrote live units, cron, gate and manifest with lane paths; the 11:00 run executed the lane's runner; the 10:00 run
       edited its own runner mid-execution (exit 2, no ledger). Add: install.sh refuses to run from a worktree whose path is

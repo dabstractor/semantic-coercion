@@ -44,6 +44,13 @@ Resume from here in ONE read. Do not re-derive anything below; verify with the c
   the gate); legacy MDD supervisor stopped 2026-11-28 (reversible: systemctl --user enable --now mdd-supervisor.service).
 - HOURLY RUNS: next 12:00 EST. The 10:00 and 11:00 runs left NO ledger entries (incident, see lessons) → L1 will show a gap;
   the 11:13 alert was the first real external alert. Budget floor (BRIEF step 11) held at 56% on the 09:00 run.
+- OPERATOR DECISIONS 2026-11-28 ~11:50 EST: hard context limit 400K (warn 300K) via autonomy/context_guard.sh (BRIEF step 11 +
+  AGENTS.md); orchestrator = nvidia-nim/moonshotai/kimi-k3.1-pro:high (first candidate in models.conf; Ultra then zai/glm-5.4
+  fallback). VERIFY on the 12:00 run: ledger `used` must be kimi (not the nano smoke line); if a Kimi run ends rc=0 with
+  progress=false twice in a row, swap Kimi and Ultra in models.conf (kit change → install.sh) and record it as R1/R2 evidence.
+- This interactive session ENDED deliberately at 378K tokens (94% of 400K) per the operator's rule. New session: read this
+  handoff, run status.sh, then continue with the RUNNING items above. B39 (queued, not started): a pi extension that prints a
+  visible banner in the TUI when usage ≥75% of CONTEXT_LIMIT (hook on assistant turn end; read message.usage.totalTokens).
 - MEASURES NOW LIVE: L1–L5, P1–P3 (P2s substantive=0.73, P3 median 2 files), O6 via registry; research yield 24/40 at acceptance.
 - CONCURRENCY CAP in practice: ≤5 children; models that finish: nim-patcher, nim-planner, nim-research, nim-review,
   nim-coder(Step 5). Mistral: retired. Steer early or not at all. Mark BACKLOG in-flight BEFORE launching lanes.

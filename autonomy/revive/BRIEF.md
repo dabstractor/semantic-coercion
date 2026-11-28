@@ -56,15 +56,18 @@ A run that changes nothing is a failure. Work in this order and do not skip step
 10. HONESTY: claim "verified" only for things you executed this run. Record failures as first-class results.
 
 11. WORK LOOP — NEVER IDLE (operator doctrine; measured 2026-11-28: 8/9 unattended runs used <30% of budget, median
-    6.5 min — a run that commits and exits early is a FAILED run). Loop until you have used ≥70% of the budget
+    6.5 min — a run that commits and exits early is a FAILED run). CONTEXT LIMIT (operator): at the start of EVERY loop
+    iteration run `bash autonomy/context_guard.sh <your session file>` (newest *.jsonl under
+    ~/.pi/agent/sessions/--home-dustin-projects-semantic-coercion--/). WARN (≥300K) → write the handoff in STATE.md
+    `working_on`, finish only the current mechanical step, exit. HARD (≥400K) → handoff, exit immediately. Never exceed 400K.
+    Loop until you have used ≥70% of the budget
     (≈35 of 50 minutes; compare `date` with the run start in the ledger) or BACKLOG has no open implementable item:
     pick the next open item → do it in a lane → gate+merge when its child has finished → commit ledger files →
     recompute metrics → repeat. If you stop before 70%, write `early-exit: <reason>` in the run-log line — L4
     budget_utilization counts it. If BACKLOG runs thin (<3 open items), run the research swarm
     (autonomy/research/SWARM.md) with the remaining budget. Never exit with unused budget unless
     ~/.pi/agent/STOP exists.
-    Scope discipline: `git add <paths>` — never `git add -A`; a commit that sweeps unrelated files is rework
-    (one such commit carried 15,365 files). Substantive progress = a commit touching files other than the ledger
+    Scope discipline: `git add <paths>` — never `git add -A`; Substantive progress = a commit touching files other than the ledger
     files (STATE/BACKLOG/METRICS); ledger-only commits are housekeeping. After any merge, reconcile BACKLOG
     statuses with `bash autonomy/lane.sh status` before writing STATE.md. Metrics first: every piece of work names
     the metric it moves (METRICS.md) and records the measured value.
