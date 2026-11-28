@@ -10,19 +10,19 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T11:06Z |
+| metric | definition / source | 2026-11-28T12:01Z |
 |---|---|---|
-| revival_coverage_24h | 6h ok / 6h with attempts | 1.0 |
+| revival_coverage_24h | 7h ok / 7h with attempts | 1.0 |
 | revival_fail_streak | heartbeat: 0 | 0 |
-| hours_since_progress | last: revive(20261128T100000): 5th unattended HEALTHY run — metrics recomputed, ledger updated, 5/7 gate progress at 2026-11-28T10:03:48+00:00 | ~1 |
-| runs_with_progress_ratio_7d | 6/21 runs had progress | 0.29 |
+| hours_since_progress | last: revive(20261128T110000): fix MDD supervisor metric source, add consecutive_healthy_runs metric (G44 gate tracking); 6th HEALTHY unattended run at 2026-11-28T11:08:47+00:00 | ~0 |
+| runs_with_progress_ratio_7d | 7/22 runs had progress | 0.32 |
 | goal_metrics_defined | parsed from STATE.md table (8 rows) | 2/8 table rows with source+target |
 | mdd_supervisor_cycle_success_24h | 0/286 cycles ok in 24h (fail streak: 286) | 0.00 |
 | alert_path_healthy | webhook file configured, no alert in 24h | configured_no_recent |
-| consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 5 | 5 |
+| consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 6 | 6 |
 
 ## working_on
-Sixth unattended hourly run (06:00 EST / 11:00 UTC) — fix MDD supervisor metric source, add consecutive_healthy_runs metric (G44 gate tracking), recompute all metrics, verify liveness, update ledger, commit progress.
+Seventh unattended hourly run (07:00 EST / 12:00 UTC) — recompute metrics, verify liveness, complete 7th consecutive HEALTHY run for G44 gate, update ledger, commit progress.
 
 ## next (top first)
 1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session). DONE
@@ -32,7 +32,7 @@ Sixth unattended hourly run (06:00 EST / 11:00 UTC) — fix MDD supervisor metri
 4. `autonomy/metrics.py`: unit tests for the design-review fixes (URL handling, coverage, whole-repo scan, bool compare). DONE
 5. Operator decision pending: legacy mdd supervisor (alive, failing every 5 min) — stop it or fix its provider.
 6. Skill packaging: SKILL.md + install.sh that works from a fresh directory (relocation test). DONE
-7. Gate check: 7 consecutive HEALTHY unattended runs + 3 runs with measurable progress → package as installable pi package (GOVERNANCE.md G44). Current: 5/7 unattended HEALTHY, 5/3 progress.
+7. Gate check: 7 consecutive HEALTHY unattended runs + 3 runs with measurable progress → package as installable pi package (GOVERNANCE.md G44). Current: 6/7 unattended HEALTHY, 7/3 progress.
 
 ## lessons (evidence-backed)
 - Provider keys sourced from shell env (NVIDIA_NIM_API_KEY, OPENROUTER_API_KEY) do not exist under
@@ -78,3 +78,4 @@ Sixth unattended hourly run (06:00 EST / 11:00 UTC) — fix MDD supervisor metri
 2026-11-28T10:03Z ended: STATE.md metrics recomputed from real data (runs.jsonl, git log); status.sh HEALTHY; 5th consecutive unattended HEALTHY run; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.25.
 2026-11-28T11:00Z began: sixth unattended hourly run (06:00 EST) — fix MDD supervisor metric source, add consecutive_healthy_runs metric (G44 gate tracking), recompute all metrics, verify liveness, update ledger, commit progress.
 2026-11-28T11:06Z ended: MDD supervisor metric now measured (0/286 cycles ok, 0.00 success rate); new consecutive_healthy_runs metric tracks G44 gate (5/7); all 8 metrics from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 consecutive_healthy=5.
+2026-11-28T12:00Z began: seventh unattended hourly run (07:00 EST) — recompute metrics, verify liveness, complete 7th consecutive HEALTHY run for G44 gate, update ledger, commit progress.
