@@ -76,10 +76,16 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       time-box and "commit what passes", parent stall check at 10 min (zero output + idle → steer, then stop) · moves: O5, L4 ·
       status: in-flight(lane/child-deadlines; child 445163c completed; 26 contract checks + 62 pytest + lane tests PASS;
       full gate FAIL only on reproduced main package drift/`@@` placeholder owned by B40; awaiting baseline fix + interactive merge)
-- [ ] [B24] S Per-run telemetry → O9/O10 (R-C7, R-C2) — aggregate requests/tokens from session files per run and per lane into
-      metrics_history; smoke runs excluded · done when: O9 and O10 are `automated` · moves: O9, O10, O6 ·
-      status: in-flight(lane/run-telemetry; briefId b24-20261128T160000; child b0ffa5f7 failed proof-write-failed
-      at the 20261128T160000 wrapper timeout; no active fleet; parent recovery/validation at 20261128T170000)
+- [ ] [B24] S Per-run telemetry → O10 (R-C7, R-C2) — aggregate requests/tokens from session files per run and per lane into
+      metrics_history; smoke runs excluded · done when: O10 is `automated` and measured · moves: O10, O6 ·
+      status: in-flight(lane/run-telemetry; commit 117053f recovered from failed child b0ffa5f7; 69 focused tests + 94-test gate PASS;
+      real O10=25.02 requests/commit over 15 measured runs at 2026-11-28T22:15Z; awaiting interactive merge)
+- [ ] [B42] S Explicit operator-correction events → O9 — add a structured correction-event source distinct from STOP-path tests,
+      then automate corrections/day without inferring intent from process exits · done when: real and test STOP fixtures remain excluded,
+      explicit corrections produce a measured rate · moves: O9, O6 · status: open — split from B24 after O9 stayed honestly unmeasured
+- [ ] [B43] S Automate L6 ledger finalization rate — parse compact hourly began/ended IDs, expose the collector and registry/status output,
+      and cover unmatched, duplicate, legacy, and empty-log fixtures · done when: collector tests pass and live L6 is computed from STATE.md ·
+      moves: L6, O6, L4 · status: in-flight(lane/ledger-finalization; parent implementation 20261128T170000)
 - [ ] [B41] S L4 latest-run ordering — compute_budget_utilization sorts by timestamp but reads the unsorted list,
       so ledger order can make `latest` stale · done when: oldest-first and timestamp-tie fixtures pass and live L4 latest
       matches the newest non-smoke run · moves: L4, O6 · status: in-flight(lane/budget-latest-ordering; commit 701f7ef,

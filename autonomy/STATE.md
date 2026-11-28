@@ -26,9 +26,10 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## working_on — 20261128T170000 B24 abnormal-run recovery (checkpoint 2026-11-28T22:09Z)
 - STARTUP/RECOVERY: 20261128T160000 had no ended line and runs.jsonl records rc=124 after 3000 s; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active.
-- B24 CHILD FAILED: b0ffa5f7 ended `proof-write-failed` when its runner disappeared at the parental timeout; resume is unavailable outside the dead launcher session. No active fleet remains. Parent is taking over the existing `lane/run-telemetry` worktree and will test its implementation before any commit.
-- INHERITED HANDOFF: B41 and B23 are complete in lanes; B24 remains the recovery priority. No hourly merge will be attempted; validated work remains queued for an interactive merge.
-- METRICS: B24 targets O9/O10/O6; candidate L6 remains to automate. All final values will be recomputed from real data.
+- B24 RECOVERED AND GATED: failed child b0ffa5f7 had committed 117053f before disappearing. Parent executed 69 focused tests, real O9/O10 collectors, and the full 94-test gate: PASS. O10=25.02 requests/commit over 15 measured runs; O9 remains unmeasured because STOP-path tests are not correction events. B42 now owns the missing explicit event source.
+- CURRENT IMPLEMENTATION: B43 `lane/ledger-finalization`, parent-owned, automates L6 from hourly began/ended IDs with regression fixtures and live measurement.
+- INHERITED HANDOFF: B41 and B23 are complete in lanes. No hourly merge will be attempted; validated work remains queued for an interactive merge.
+- METRICS: B24 moved O10/O6; B43 targets L6/O6/L4. All final main values will be recomputed from real data.
 
 ### Previous handoff — 20261128T160000 finalization checkpoint (2026-11-28T21:44Z)
 - STARTUP/RECOVERY: prior run had a matching ended line; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active. Main baseline: 62 pytest PASS; package test FAIL reproduced (drift, models.conf, `@@` metrics.py placeholder), owned by B40.
@@ -76,10 +77,10 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 - CONCURRENCY CAP in practice: ≤5 children; models that finish: nim-patcher, nim-planner, nim-research, nim-review,
   nim-coder(Step 5). Mistral: retired. Steer early or not at all. Mark BACKLOG in-flight BEFORE launching lanes.
 ## next (top first)
-1. Recover B24's failed-child lane in the parent, execute focused/full validation, commit only sound work, and gate without merging.
+1. Complete and gate B43 L6 ledger-finalization automation, then select the next open non-in-flight metric item.
 2. INTERACTIVE MERGE: validation-stack first (B40 fixes the baseline package failure), then budget-latest-ordering, child-deadlines (re-gate), b2b-gated-latency, b37-review-reproduction, and b16-research-triage; reconcile BACKLOG.
 3. Apply B23's proposed BRIEF patch only on main after its lane lands, regenerate package, then execute required revival validation + committed install.
-4. Continue B2b collectors and automate candidate L6 ledger_finalization_rate; keep O11 unmeasured until a qualifying merge exists.
+4. Continue B2b collectors and B42 explicit correction events; keep O9/O11 unmeasured until sound source data exists.
 5. P2 SC-1 from docs/SEMANTIC-COERCION-PLAN.md; B6 remains blocked on operator approval per G46.
 
 ## lessons (evidence-backed)
