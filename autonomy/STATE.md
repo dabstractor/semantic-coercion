@@ -10,26 +10,26 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T15:29Z |
+| metric | definition / source | 2026-11-28T19:46Z |
 |---|---|---|
-| revival_coverage_24h | 10h ok / 10h with attempts | 1.0 |
-| revival_fail_streak | heartbeat: 0 | 0 |
-| gap_max_24h | max gap: 73.0 min between 24 intervals | 73.0 |
-| budget_utilization | latest: 0.149, mean: 0.187 across 11 runs | {'latest': 0.149, 'mean': 0.187} |
-| hours_since_progress | last: revive(B17b): STATE.template.md for skill packaging; package_skill.sh substitutes @@TIMESTAMP@@; skill/ byte-identical to generation at 2026-11-28T15:19:01+00:00 | ~0 |
-| runs_with_progress_ratio_7d | 10/30 runs had progress | 0.33 |
-| goal_metrics_defined | parsed from STATE.md table (10 rows) | 2/10 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | 0/252 cycles ok in 24h (fail streak: 252) | 0.00 |
-| alert_path_healthy | webhook file configured, no alert in 24h | configured_no_recent |
+| revival_coverage_24h | 11h ok / 13h with attempts | 0.85 |
+| revival_fail_streak | heartbeat: 2 | 2 |
+| gap_max_24h | max gap: 103.0 min between 30 intervals | 102.98 |
+| budget_utilization | latest: 0.149, mean: 0.314 across 13 runs | {'latest': 0.149, 'mean': 0.314} |
+| hours_since_progress | last: revive(20261128T140000): start O11 latency collector at 2026-11-28T19:30:37+00:00 | ~0 |
+| runs_with_progress_ratio_7d | 12/38 runs had progress | 0.32 |
+| goal_metrics_defined | parsed from STATE.md table (11 rows) | 1/11 table rows with source+target |
+| mdd_supervisor_cycle_success_24h | 0/201 cycles ok in 24h (fail streak: 201) | 0.00 |
+| alert_path_healthy | webhook file configured, last alert 56 min ago | healthy |
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
-| auth_expiry_days | min days to expiry: 9.4 across 1 providers | 9.4 |
+| auth_expiry_days | min days to expiry: 9.3 across 1 providers | 9.3 |
 
-## working_on — 20261128T140000 abnormal-run recovery (checkpoint 2026-11-28T19:07Z)
-- RESUMED from the unmatched 20261128T130000 began line (wrapper timeout rc=124). No newer crashes.json entries; STOP is absent.
-- OWN LANE: `lane/validation-stack` (`../sc-lanes/validation-stack`) is clean at a62439e and contains B40, B8, B38, B33, and B34. Former children are terminal; no live child owns it. The previously reported uncommitted diagnostic edit is now committed in 5f99eb2.
-- EXECUTED 2026-11-28T19:12Z in `../sc-lanes/validation-stack`: test_lane.sh PASS (including inherited-failure baseline fixture), 78 pytest PASS, package generation + shell tests PASS, relocation/live-config invariance PASS, and `bash autonomy/lane.sh gate validation-stack` PASS. Lane remains clean at a62439e; do not merge from the hourly run.
-- NEXT: B2b slice — implement the already-defined O11 gated_to_merge_latency collector with tests in a new lane, measure it from BACKLOG + git data, then continue with another open item if budget remains.
-- HOURLY MERGE GUARD remains in force: preserve a clean, gated integration branch for interactive merge; ledger-only commits stay on main.
+## working_on — 20261128T150000 abnormal-run recovery (checkpoint 2026-11-28T20:07Z)
+- RESUMED the unmatched 20261128T140000 began line (wrapper timeout rc=124). No crashes.json entries are newer than the last ok run; STOP is absent. Startup status.sh executed: HEALTHY, timer/cron active.
+- ACTIVE B2b O11 SLICE: `lane/b2b-gated-latency` is clean at 54877b0, has no implementation diff, and its former hourly child was killed with the wrapper; no live child owns it. Resume directly in that lane.
+- ACCEPTANCE: implement the defined O11 `gated_to_merge_latency` collector from BACKLOG gate evidence + first main merge in git history, add focused tests, execute them and the lane gate, then record the real measured value. Do not merge from this hourly run.
+- RECOVERY EVIDENCE: `lane/validation-stack` remains clean at a62439e with its full gate PASS from 2026-11-28T19:12Z; interactive merge is still required.
+- HOURLY MERGE GUARD remains in force: preserve clean, gated integration branches for interactive merge; ledger-only commits stay on main.
 
 ### Previous handoff — 20261128T120000 hourly recovery (finalized 2026-11-28T17:45Z)
 - LANDED IN LANES, NOT MAIN: B8 `lane/task-queue-integration` gate PASS (78 tests); B40 `lane/package-drift-fix` gate PASS (62 pytest + package/lane shell tests). B40 fixes nondeterministic timestamp drift and false `@@` placeholder failures; its two timestamp generations + `--check` executed successfully.
@@ -163,3 +163,4 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 20261128T130000 began: recover killed workflow c900a4a6; B38 child completed and committed 774a68c, B34 child failed at parental kill but committed 94bf347; review/gate both plus B33, preserve validated lanes for interactive merge, then implement highest-value open item; verify metrics and liveness.
 20261128T130000 ended: abnormal wrapper timeout rc=124 after substantive lane commits; recovery resumed at 20261128T140000 from the validation-stack checkpoint.
 20261128T140000 began: recover validation-stack, execute its full validation and gate without merging, then continue with the highest-value open BACKLOG item; verify metrics and liveness.
+20261128T150000 began: recover the rc=124 O11 slice, implement and measure gated_to_merge_latency in the existing clean B2b lane, gate without hourly merge, then continue with open measurable work; verify metrics and liveness.

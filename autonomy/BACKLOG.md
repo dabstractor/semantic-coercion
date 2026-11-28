@@ -24,7 +24,7 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       use lane.sh new/gate/merge · done 2026-11-28T08:30Z
 - [x] [B20] S lane.sh clean path bug — lanes live in <parent>/sc-lanes/<id> (one convention) · done 2026-11-28T08:30Z
 - [x] [B2a] S Metrics framework: registry+loader+2 collectors+tests — registry.yaml + registry.py loader + L3 gap_max_24h + L4 budget_utilization collectors + 25 unit tests · done when: pytest green on main, all 4 new metrics compute from real data · moves: O6, L3, L4, P3 · done 2026-11-28T14:20Z (merged 4 commits)
-- [ ] [B2b] M Metrics framework: remaining collectors — implement collectors for P1, P2, P3, O1-O8, R-* metrics from METRICS.md · done when: every 'defined' metric has a working collector · moves: O6, L3, L4, P3 · status: in-flight(lane/b2b-gated-latency; O11 slice)
+- [ ] [B2b] M Metrics framework: remaining collectors — implement collectors for P1, P2, P3, O1-O8, R-* metrics from METRICS.md · done when: every 'defined' metric has a working collector · moves: O6, L3, L4, P3 · status: in-flight(lane/b2b-gated-latency; O11 collector + 67 tests gate PASS 2026-11-28T20:24Z; awaiting interactive merge)
 - [x] [B2c] S Metrics framework: history/trend — metrics_history.jsonl snapshots + compute_trends/format_trends (Δ24h, Δ7d) + 9 tests · done when: history appended per run, trends computable · moves: O6, L3, L4, P3 · done 2026-11-28T14:40Z (metrics.py part; status.sh integration pending B17 skill-packaging)
 - [ ] [B3] S Lane helper — `autonomy/lane.sh new|status|merge|clean` wrapping git worktrees with a validator
       gate before merge · done when: create → commit in lane → merge (gate passes/fails correctly) → clean, with
@@ -97,7 +97,7 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 - [x] [B35] S Substantive progress + commit discipline (R-I4) — DONE 2026-11-28T16:25Z: P2s=0.73, P3 live (median 2 files; 15% >400 lines) — P2 counts only commits touching non-ledger files; P3 collector
       flags >400-line and >50-file commits; BRIEF bans `git add -A` (done) · moves: P2, P3, O3
 - [ ] [B37] S Review reproduction rule (R-I10) — a CRITICAL/HIGH finding must include the command that reproduces it; un-reproduced
-      findings are 'hypothesis'; feeds O4 true-positive accounting · moves: O4
+      findings are 'hypothesis'; feeds O4 true-positive accounting · moves: O4 · status: in-flight(lane/b37-review-reproduction; docs protocol gate PASS 2026-11-28T20:25Z; awaiting interactive merge)
 
 ## Later
 - [ ] [B14] S Backlog retrospective — every 10 runs: O7, O1, retire stale items, record lessons · moves: O1
