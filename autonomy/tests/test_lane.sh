@@ -78,9 +78,9 @@ else
     bad "merge commit message format"
 fi
 check "new unmerged creates lane" bash "$LANE" new unmerged
-echo wip > "$TMP/unmerged/wip.txt"
-git -C "$TMP/unmerged" add -A
-git -C "$TMP/unmerged" commit -qm "unmerged work"
+echo wip > "$TMP/sc-lanes/unmerged/wip.txt"
+git -C "$TMP/sc-lanes/unmerged" add -A
+git -C "$TMP/sc-lanes/unmerged" commit -qm "unmerged work"
 check_fail "clean of unmerged lane is refused" bash "$LANE" clean unmerged
 
 # ---------------------------------------------------------------- clean
@@ -90,9 +90,9 @@ check_fail "worktree gone from git"       test -e "$WT"
 
 # ------------------------------------------------- failing gate blocks merge
 check "new broken creates lane" bash "$LANE" new broken
-printf '#!/usr/bin/env bash\nif true; then\n  echo unterminated\n' > "$TMP/broken/autonomy/bad.sh"
-git -C "$TMP/broken" add -A
-git -C "$TMP/broken" commit -qm "lane broken: syntax-broken sh"
+printf '#!/usr/bin/env bash\nif true; then\n  echo unterminated\n' > "$TMP/sc-lanes/broken/autonomy/bad.sh"
+git -C "$TMP/sc-lanes/broken" add -A
+git -C "$TMP/sc-lanes/broken" commit -qm "lane broken: syntax-broken sh"
 if bash "$LANE" gate broken >"$TMP/gate-broken.log" 2>&1; then
     bad "gate broken must fail"
 else
