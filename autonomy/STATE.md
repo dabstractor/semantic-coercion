@@ -24,8 +24,13 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
 | auth_expiry_days | min days to expiry: 9.4 across 1 providers | 9.4 |
 
-## working_on — OPERATOR-SESSION HANDOFF (interactive session, written 2026-11-28 ~11:35 EST before context limit)
-Resume from here in ONE read. Do not re-derive anything below; verify with the commands named.
+## working_on — 20261128T120000 hourly recovery (updated 2026-11-28T17:12Z)
+- RECOVERED workflow fac0b3ba: B33 lane/lane-leases and B8 lane/task-queue completed; B34 lane/gates-small timed out after 20 min with one uncommitted `local` declaration fix.
+- CURRENT: salvage B33/B8 substantive commits onto fresh main-based integration lanes, remove whitespace, gate them. Original lane tests executed: B33 test_lane.sh PASS; B8 pytest 78 PASS. Original gates FAIL on superseded revive/* diffs + whitespace, not test failures.
+- BLOCKER TO TEST: lane.sh `in_hourly_run` may refuse merges because the pi-bolt parent cmdline contains the BRIEF text `sc-revive`; do not bypass the guard. Record the result plainly.
+- NEXT AFTER RECOVERY: B34 fresh integration + gate, then top open item B38 live-config invariance tests if budget remains.
+
+### Previous operator-session handoff (2026-11-28 ~11:35 EST; historical context)
 - RUNNING: fix-up wave 2, workflow fac0b3ba (nim-patcher, 15–20 min boxes): B34 lane/gates-small (baseline gate; `clean` after a
   baseline run must remove branch+worktree), B33 lane/lane-leases (per-worktree hooksPath, fail-open unknown owner, never the
   common .git/hooks), B8 lane/task-queue (16/16 tests + docs/QUEUE-INTEGRATION.md). Their completion wakes this session.
@@ -142,3 +147,4 @@ Resume from here in ONE read. Do not re-derive anything below; verify with the c
 2026-11-28T12:03Z ended: 7th consecutive HEALTHY unattended run — G44 gate SATISFIED (7/7 HEALTHY, 7/3 progress); all 8 metrics from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 consecutive_healthy=7 progress_ratio=0.32
 2026-11-28T15:00Z began: twelfth run (10:00 EST) — B17b skill packaging v2: apply relocatable kit changes to revive/ (boot.sh KIT_REL, install.sh --dry-run + isolated smoke + kit_rel manifest), regenerate skill/, run relocation tests (dry-run + isolated smoke + fresh repo install); B21 auth_expiry_days (L5) metric: add compute_auth_expiry_days() to metrics.py, registry.yaml entry status=automated, update tests; B31 smoke on cheap model: models.conf adds nemotron-3-nano smoke probe, sc-revive.sh uses it exclusively for SC_REVIVE_SMOKE=1.
 2026-11-28T15:38Z ended: B17b + B21 + B31 completed — skill/ byte-identical to generation (package_skill.sh --check passes), relocation tests pass; L5 auth_expiry_days metric automated (reads auth.json expiry, 9.4 days across 1 provider); B31 smoke probe uses nemotron-3-nano; 62 tests pass; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 gap_max=73.0 budget_util=0.19 progress_ratio=0.33 auth_expiry=9.4
+20261128T120000 began: recover fix-up workflow fac0b3ba; B33/B8 children completed and their tests pass, B34 timed out; salvage substantive work onto main-based lanes, gate/merge if permitted, recompute metrics, verify liveness.
