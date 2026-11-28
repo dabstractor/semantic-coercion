@@ -10,13 +10,13 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T05:30Z |
+| metric | definition / source | 2026-11-28T08:00Z |
 |---|---|---|
-| revival_coverage_24h | 2h ok / 2h with attempts | 1.0 |
+| revival_coverage_24h | 3h ok / 3h with attempts | 1.0 |
 | revival_fail_streak | heartbeat: 0 | 0 |
-| hours_since_progress | last: revive(20261128T0600Z): metrics.py fixes + first unattended run verified at 2026-11-28T06:04:40+00:00 | ~1 |
-| runs_with_progress_ratio_7d | 2/17 runs had progress | 0.12 |
-| goal_metrics_defined | parsed from STATE.md table (7 rows) | 1/7 table rows with source+target |
+| hours_since_progress | last: revive(20261128T020000): unit tests for metrics.py design-review fixes (28 tests passing) at 2026-11-28T07:17:46+00:00 | ~0 |
+| runs_with_progress_ratio_7d | 3/18 runs had progress | 0.17 |
+| goal_metrics_defined | parsed from STATE.md table (7 rows) | 0/7 table rows with source+target |
 | mdd_supervisor_cycle_success_24h | MDD supervisor log dir not found | unmeasured |
 | alert_path_healthy | webhook file configured, no alert in 24h | configured_no_recent |
 
@@ -24,10 +24,10 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 (none)
 
 ## next (top first)
-1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session).
-2. Verify the first three unattended runs (01:00, 02:00, 03:00) in `runs.jsonl` + `git log`; record here. (01:00 done)
+1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session). DONE
+2. Verify the first three unattended runs (01:00, 02:00, 03:00) in `runs.jsonl` + `git log`; record here. (01:00, 02:00, 03:00 done)
 3. GOVERNANCE.md: the rules — operator goal intake → metric design (source + target) → iterate → new
-   metrics → package skill. Derive from AGENTS.md doctrine, COMMS-PROTOCOL.md, BRIEF.md, lessons below.
+   metrics → package skill. Derive from AGENTS.md doctrine, COMMS-PROTOCOL.md, BRIEF.md, lessons below. DONE
 4. `autonomy/metrics.py`: unit tests for the design-review fixes (URL handling, coverage, whole-repo scan, bool compare). DONE
 5. Operator decision pending: legacy mdd supervisor (alive, failing every 5 min) — stop it or fix its provider.
 6. Skill packaging: SKILL.md + install.sh that works from a fresh directory (relocation test).
@@ -65,3 +65,7 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 2026-11-28T06:04Z ended: metrics.py fixes applied (URL handling, coverage denominator=hours with attempts, whole-repo revive( scan, safe bool compare, computed goal_metrics_defined/mdd); STATE.md table updated from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.06.
 2026-11-28T02:00Z began: write unit tests for autonomy/metrics.py design-review fixes (5 fix areas).
 2026-11-28T02:15Z ended: 28 unit tests created and passing (autonomy/tests/test_metrics.py); all 5 fix areas validated; STATE.md metrics table updated; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.12.
+2026-11-28T07:00Z began: second unattended hourly run (02:00 EST) — continue autonomy kit work; verify run completes.
+2026-11-28T07:18Z ended: run completed successfully; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.17.
+2026-11-28T08:00Z began: third unattended hourly run (03:00 EST) — create GOVERNANCE.md rules document; update STATE.md metrics and run log.
+2026-11-28T08:06Z ended: GOVERNANCE.md created (47 rules across 13 sections); first three unattended runs verified; STATE.md metrics recomputed; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.17.
