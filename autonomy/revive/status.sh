@@ -3,6 +3,8 @@
 export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 STATE_DIR="${SC_REVIVE_STATE:-$HOME/.local/share/sc-revive}"
 STOP_FILE="${SC_REVIVE_STOP_FILE:-$HOME/.pi/agent/STOP}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+METRICS_PY="$(realpath "$SCRIPT_DIR/../metrics.py")"
 UNHEALTHY=0
 bad() { UNHEALTHY=1; echo "  !! $*"; }
 
@@ -13,6 +15,34 @@ echo "  timer:            enabled=$EN active=$AC next=$(systemctl --user show sc
 [ "$EN" = enabled ] || bad "timer not enabled"; [ "$AC" = active ] || bad "timer not active"
 if pgrep -x cron >/dev/null 2>&1 || pgrep -x crond >/dev/null 2>&1; then C=running; else C=NOT-RUNNING; bad "cron daemon not running (timer-only)"; fi
 CN="$(crontab -l 2>/dev/null | grep -v '^#' | grep -c -F 'sc-revive.sh cron')"; echo "  cron:             daemon=$C line_present=$CN"; [ "$CN" -ge 1 ] || bad "cron line missing"
+
+# ── Computed metrics (via metrics.py) ────────────────────────────────────────
+if [ -x "$METRICS_PY" ]; then
+    python3 "$METRICS_PY" --format json 2>/dev/null | python3 -c '
+import json, sys
+try:
+    m = json.load(sys.stdin)
+    for key in [
+        "revival_coverage_24h",
+        "revival_fail_streak",
+        "hours_since_progress",
+        "runs_with_progress_ratio_7d",
+        "goal_metrics_defined",
+        "mdd_supervisor_cycle_success_24h",
+        "alert_path_healthy"
+    ]:
+        v = m.get(key, {})
+        val = v.get("value", "unmeasured")
+        detail = v.get("detail", "")
+        print(f"  {key}: {val}  ({detail})")
+except Exception as e:
+    print(f"  metrics: failed to compute ({e})")
+'
+else
+    echo "  metrics: metrics.py not found or not executable"
+fi
+
+# ── Legacy heartbeat display (kept for compatibility) ──────────────────────────
 python3 - "$STATE_DIR/runs.jsonl" "$STATE_DIR/heartbeat" <<'PY'
 import json, sys, time, os
 led, hb = sys.argv[1], sys.argv[2]

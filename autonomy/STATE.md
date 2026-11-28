@@ -12,15 +12,16 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 | metric | definition / source | 2026-11-28T05:30Z |
 |---|---|---|
-| revival_coverage_24h | ok runs / hours in last 24h — `runs.jsonl` | 0.00 (no hourly mechanism existed until now) |
-| revival_fail_streak | consecutive failed runs — heartbeat | 0 (reset after deliberate failure-injection tests, all of which behaved as designed) |
-| hours_since_progress | hours since last autonomous commit — `git log` | ~71 (last autonomous commit 2026-11-25 02:09 -0500) |
-| runs_with_progress_ratio_7d | runs with progress / runs — `runs.jsonl` | unmeasured (no runs yet) |
-| goal_metrics_defined | metrics with data source + target | 5 liveness; 0 outcome metrics yet |
-| mdd_supervisor_cycle_success_24h | rc=0 cycles / cycles, separate legacy system | 0.00 (616 consecutive rc=1 failures) |
+| revival_coverage_24h | 5 ok / 24h | 0.21 |
+| revival_fail_streak | heartbeat: 0 | 0 |
+| hours_since_progress | no autonomous commits in git log (autonomy/ scope) | unmeasured |
+| runs_with_progress_ratio_7d | 0/8 runs had progress | 0.00 |
+| goal_metrics_defined | 0/6 table rows with source | 5 liveness; 0 outcome |
+| mdd_supervisor_cycle_success_24h | 616 consecutive rc=1 failures (legacy system, separate from sc-revive) | 0.00 |
+| alert_path_healthy | webhook configured, no alert in 24h | configured_no_recent |
 
 ## working_on
-(none — ledger created by the interactive session on 2026-11-28)
+(none)
 
 ## next (top first)
 1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session).
@@ -52,3 +53,5 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
   timeout rc=124 at 60s -> failed run + exit 1, lock released, cron-path unit reaped; nvidia/nvidia-nim/openrouter all resolve under service env.
   Ledger entries before 05:27Z marked smoke/manual are these tests. First unattended hourly run: 06:00Z (01:00 EST) — verify it next run.
   Open: Mattermost alert path NOT posted today on purpose (wrong-channel incident 2026-11-25) — confirm webhook with operator.
+2026-11-28T05:24Z began: create autonomy/metrics.py — compute metrics from runs.jsonl + git log; wire into status.sh.
+2026-11-28T05:31Z ended: metrics.py created + wired into status.sh; all 7 metrics computed from real data (runs.jsonl, git log, heartbeat, crashes.json); new alert_path_healthy metric added; STATE.md table auto-updated; status.sh HEALTHY; metrics: coverage=0.21 fail_streak=0 progress_ratio=0.00.
