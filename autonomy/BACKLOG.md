@@ -35,7 +35,7 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       status: done — merged; ROSTER.md (5 full/3 partial/2 none) + TOOLS.md (10 gaps) — COMMITTED, ready for parent merge
 - [ ] [B5] M Legacy MDD audit — `docs/MDD-LEGACY-AUDIT.md`: reusable assets in ~/projects/mdd (task queue,
       reconcile, cycle semantics, specs), what broke and why, migration plan into this kit · done when: each
-      asset marked keep/port/drop with evidence · moves: O3 · status: open — autonomy/docs/MDD-LEGACY-AUDIT.md (4 keep/7 port/9 drop) exists; B8 audit dependency satisfied
+      asset marked keep/port/drop with evidence · moves: O3 · status: DONE 2026-11-28T20:29Z — 20/20 assets have verdict + line evidence (4 keep/7 port/9 drop); legacy 15/15 unittest PASS; B8 audit dependency satisfied
 - [ ] [B6] S GOVERNANCE.md review — 47 rules written by an unattended run: contradictions with AGENTS.md,
       unmeasurable rules, missing doctrine (never-idle, metrics-first, research swarm, work-tree lanes) ·
       done when: exact edits proposed as a patch · moves: O4, O5 · status: blocked(proposed — autonomy/docs/GOVERNANCE.proposed.patch; operator approval required per G46; strip trailing whitespace to pass gate) — COMMITTED, ready for parent merge
@@ -59,8 +59,7 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 - [ ] [B13] M Rate governor (ROADMAP R14; + R-C5, R-C9, R-F7) — measure the real NIM free-tier ceiling, then fleet-wide cap + per-model
       concurrent-children budget, 429 → 60 s pause; needed as lanes scale (8 children ran today) ·
       done when: a 30-request burst trips nothing · moves: R-cost
-- [ ] [B16] S Semantic-coercion research triage — 26 untracked research files from 2026-11-25: commit as WIP,
-      write the P2 plan (what exists, what the PRD asks next) · done when: tree clean, plan in docs/ · moves: O2
+- [ ] [B16] S Semantic-coercion research triage — research tree committed; docs/SEMANTIC-COERCION-PLAN.md inventories 15 candidates, 12 scenarios, 54 v0 runs and sequences SC-1–SC-4 · done when: tree clean, plan in docs/ · moves: O2 · status: in-flight(lane/b16-research-triage; 17/17 plan references exist + docs gate PASS 2026-11-28T20:41Z; awaiting interactive merge)
 - [x] [B17] M Skill packaging v2 — autonomy/skill/ is a FORK of revive/ (install.sh + BRIEF.md drifted within 3h;
       its 04:05 relocation test wrote a non-JSON line into the live ledger, i.e. it shared the live state dir).
       Make it GENERATED: `autonomy/package_skill.sh` renders skill/ from revive/* + templates and fails if skill/
@@ -74,7 +73,8 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       cheap model; implementation runs on the strong one; or a separate 10-min "liveness tick" hourly + work runs less often ·
       done when: O10 per run drops ≥50% with L1–L4 unchanged · moves: O10, L4, O9
 - [ ] [B23] S Child deadlines + retry budget (R-C6, R-F6, R-A10) — per-child piRetry max delay ≤5 min, every brief carries a
-      time-box and "commit what passes", parent stall check at 10 min (zero output + idle → steer, then stop) · moves: O5, L4
+      time-box and "commit what passes", parent stall check at 10 min (zero output + idle → steer, then stop) · moves: O5, L4 ·
+      status: in-flight(lane/child-deadlines; briefId b23-20261128T160000)
 - [ ] [B24] S Per-run telemetry → O9/O10 (R-C7, R-C2) — aggregate requests/tokens from session files per run and per lane into
       metrics_history; smoke runs excluded · done when: O9 and O10 are `automated` · moves: O9, O10, O6
 - [ ] [B25] S Both schedulers lost (R-F1) — add to ~/.pi/agent/AGENTS.md: any session start runs autonomy/revive/status.sh when the

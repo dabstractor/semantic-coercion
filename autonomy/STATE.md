@@ -10,26 +10,25 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T19:46Z |
+| metric | definition / source | 2026-11-28T20:46Z |
 |---|---|---|
-| revival_coverage_24h | 11h ok / 13h with attempts | 0.85 |
-| revival_fail_streak | heartbeat: 2 | 2 |
+| revival_coverage_24h | 11h ok / 14h with attempts | 0.79 |
+| revival_fail_streak | heartbeat: 3 | 3 |
 | gap_max_24h | max gap: 103.0 min between 30 intervals | 102.98 |
-| budget_utilization | latest: 0.149, mean: 0.314 across 13 runs | {'latest': 0.149, 'mean': 0.314} |
-| hours_since_progress | last: revive(20261128T140000): start O11 latency collector at 2026-11-28T19:30:37+00:00 | ~0 |
-| runs_with_progress_ratio_7d | 12/38 runs had progress | 0.32 |
+| budget_utilization | latest: 0.149, mean: 0.363 across 14 runs | {'latest': 0.149, 'mean': 0.363} |
+| hours_since_progress | last: revive(20261128T150000): O11 and B37 lanes gated at 2026-11-28T20:27:39+00:00 | ~0 |
+| runs_with_progress_ratio_7d | 13/39 runs had progress | 0.33 |
 | goal_metrics_defined | parsed from STATE.md table (11 rows) | 1/11 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | 0/201 cycles ok in 24h (fail streak: 201) | 0.00 |
-| alert_path_healthy | webhook file configured, last alert 56 min ago | healthy |
+| mdd_supervisor_cycle_success_24h | 0/189 cycles ok in 24h (fail streak: 189) | 0.00 |
+| alert_path_healthy | webhook file configured, last alert 57 min ago | healthy |
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
-| auth_expiry_days | min days to expiry: 9.3 across 1 providers | 9.3 |
+| auth_expiry_days | min days to expiry: 9.2 across 1 providers | 9.2 |
 
-## working_on — 20261128T150000 abnormal-run recovery (checkpoint 2026-11-28T20:07Z)
-- RESUMED the unmatched 20261128T140000 began line (wrapper timeout rc=124). No crashes.json entries are newer than the last ok run; STOP is absent. Startup status.sh executed: HEALTHY, timer/cron active.
-- ACTIVE B2b O11 SLICE: `lane/b2b-gated-latency` is clean at 54877b0, has no implementation diff, and its former hourly child was killed with the wrapper; no live child owns it. Resume directly in that lane.
-- ACCEPTANCE: implement the defined O11 `gated_to_merge_latency` collector from BACKLOG gate evidence + first main merge in git history, add focused tests, execute them and the lane gate, then record the real measured value. Do not merge from this hourly run.
-- RECOVERY EVIDENCE: `lane/validation-stack` remains clean at a62439e with its full gate PASS from 2026-11-28T19:12Z; interactive merge is still required.
-- HOURLY MERGE GUARD remains in force: preserve clean, gated integration branches for interactive merge; ledger-only commits stay on main.
+## working_on — 20261128T160000 B23 child deadlines (checkpoint 2026-11-28T21:10Z)
+- Startup recovery complete: the 20261128T150000 ledger entry has a matching ended line, no newer crashes.json entries exist, STOP is absent, and status.sh is HEALTHY with timer/cron active.
+- SELECTED B23 (top open, not-in-flight implementation item): bound child retry/delay behavior and make deadline/stall handling executable and tested. Metric: O5 findings_closure_time and L4 budget_utilization.
+- LANE: `lane/child-deadlines`; one nim-coder child will own implementation. Parent will review from main, run the gate after native completion, and will not bypass the hourly merge guard.
+- Prior completed handoff preserved in BACKLOG: O11/B37/B16 are clean gated lanes awaiting interactive merge; no live child owns them. Main's inherited package drift remains blocked on B40 in validation-stack.
 
 ### Previous handoff — 20261128T120000 hourly recovery (finalized 2026-11-28T17:45Z)
 - LANDED IN LANES, NOT MAIN: B8 `lane/task-queue-integration` gate PASS (78 tests); B40 `lane/package-drift-fix` gate PASS (62 pytest + package/lane shell tests). B40 fixes nondeterministic timestamp drift and false `@@` placeholder failures; its two timestamp generations + `--check` executed successfully.
@@ -69,20 +68,14 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 - CONCURRENCY CAP in practice: ≤5 children; models that finish: nim-patcher, nim-planner, nim-research, nim-review,
   nim-coder(Step 5). Mistral: retired. Steer early or not at all. Mark BACKLOG in-flight BEFORE launching lanes.
 ## next (top first)
-1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session). DONE
-2. Verify the first three unattended runs (01:00, 02:00, 03:00) in `runs.jsonl` + `git log`; record here. (01:00, 02:00, 03:00 done)
-3. GOVERNANCE.md: the rules — operator goal intake → metric design (source + target) → iterate → new
-   metrics → package skill. Derive from AGENTS.md doctrine, COMMS-PROTOCOL.md, BRIEF.md, lessons below. DONE
-4. `autonomy/metrics.py`: unit tests for the design-review fixes (URL handling, coverage, whole-repo scan, bool compare). DONE
-5. Operator decision pending: legacy mdd supervisor (alive, failing every 5 min) — stop it or fix its provider.
-6. Skill packaging: SKILL.md + install.sh that works from a fresh directory (relocation test). DONE
-7. Gate check: 7 consecutive HEALTHY unattended runs + 3 runs with measurable progress → package as installable pi package (GOVERNANCE.md G44). Current: 7/7 unattended HEALTHY, 7/3 progress — GATE SATISFIED.
-8. Package autonomy kit as installable pi package: nim-swarm skill (SKILL.md + install.sh + probe-first installer that curates SPECS against buyer's key). B17b DONE — relocatable kit with --dry-run, isolated smoke, kit_rel manifest; fresh-machine install verified.
-9. B6 governance-review — operator approval per G46, then merge proposed patch.
-10. Implement B2b metrics-framework: remaining collectors for P3, O1-O10, R-* metrics from METRICS.md.
-11. Implement B5 mdd-audit in lane/mdd-audit: MDD-LEGACY-AUDIT.md with keep/port/drop decisions.
+1. INTERACTIVE MERGE: validation-stack first (B40 package fix + B8/B38/B33/B34), then b2b-gated-latency, b37-review-reproduction, and b16-research-triage; re-run gates after any conflict and reconcile BACKLOG.
+2. Continue B2b with the highest-value remaining defined collector after O11 merges; keep O11 `unmeasured` until a timestamped gated lane actually lands.
+3. B23 child deadlines + retry budget, bounded to a documented/tested mechanism.
+4. P2 SC-1 from docs/SEMANTIC-COERCION-PLAN.md: valid non-truncated token-cost evidence before broader candidate claims.
+5. B6 remains blocked on operator approval per G46.
 
 ## lessons (evidence-backed)
+- 2026-11-28T20:47Z: a latency metric with only pending samples must stay `unmeasured`, not zero. O11 reports pending wait separately and counts only the first `merge(lane/<id>)` at/after timestamped gate evidence; five fixtures cover deduplication, pending, mixed, early-merge, and missing-timestamp cases.
 - Provider keys sourced from shell env (NVIDIA_NIM_API_KEY, OPENROUTER_API_KEY) do not exist under
   systemd or cron → those providers vanish → "No models match pattern" → rc=1 in 2 s. Fix: EnvironmentFile
   + try auth.json-backed providers first. Evidence: mdd cycle logs 2026-11-27/28.
@@ -115,7 +108,7 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## blockers
 - lane.sh refuses all merges from an hourly run via `in_hourly_run`; B8 and B40 are gated but cannot land until an interactive parent merges them. Main package drift therefore remains red this run.
-- B34/B38 children were still active at the mandatory 85% finalization boundary; their run IDs and dirty state are recorded above.
+- Four clean gated lane groups await interactive merge: validation-stack, b2b-gated-latency, b37-review-reproduction, b16-research-triage. No live child owns them. Main's standalone package test remains red on the inherited `@@` placeholder issue until B40 lands.
 - nim-* subagents pin `nvidia-nim/*` models; under systemd they resolve only if NVIDIA_NIM_API_KEY is in
   ~/.config/sc-revive/env (install.sh step 4 captures it when run from an interactive shell).
 - A fleet child (nim-critic, Mistral Large 4) stalled 18 min with zero output: alive, idle, no children — consistent
@@ -164,3 +157,5 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 20261128T130000 ended: abnormal wrapper timeout rc=124 after substantive lane commits; recovery resumed at 20261128T140000 from the validation-stack checkpoint.
 20261128T140000 began: recover validation-stack, execute its full validation and gate without merging, then continue with the highest-value open BACKLOG item; verify metrics and liveness.
 20261128T150000 began: recover the rc=124 O11 slice, implement and measure gated_to_merge_latency in the existing clean B2b lane, gate without hourly merge, then continue with open measurable work; verify metrics and liveness.
+20261128T150000 ended: O11 collector committed and gate PASS (67 tests; real median unmeasured, one gated lane pending 92.9 min); B37 and B16 lanes gate PASS; B5 audit closed with 15/15 legacy tests and 20 evidenced verdicts; status HEALTHY; metrics: coverage=0.79 fail_streak=3 progress_ratio=0.33
+20261128T160000 began: recover clean ledger state, verify liveness, implement B23 child deadlines/retry bounds in a dedicated lane, validate and gate it, then continue open work through at least 70% budget.
