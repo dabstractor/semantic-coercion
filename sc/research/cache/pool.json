@@ -1,0 +1,924 @@
+{
+ "pool": [
+  "address",
+  "adopt",
+  "applaud",
+  "appraise",
+  "apprehend",
+  "ascertain",
+  "assay",
+  "assess",
+  "assume",
+  "brief",
+  "challenge",
+  "choose",
+  "comprehend",
+  "conclude",
+  "confer",
+  "confide",
+  "convey",
+  "debate",
+  "deduce",
+  "deem",
+  "describe",
+  "disseminate",
+  "evaluate",
+  "examine",
+  "explain",
+  "explore",
+  "expound",
+  "express",
+  "fathom",
+  "glorify",
+  "govern",
+  "hail",
+  "inform",
+  "inspect",
+  "insure",
+  "interpret",
+  "learn",
+  "measure",
+  "negotiate",
+  "nod",
+  "parley",
+  "pick",
+  "popularize",
+  "preach",
+  "proofread",
+  "question",
+  "realize",
+  "review",
+  "scan",
+  "scrutinize",
+  "search",
+  "sing",
+  "speculate",
+  "squint",
+  "surmise",
+  "symbolize",
+  "telephone",
+  "televise",
+  "think",
+  "view",
+  "warn",
+  "wave",
+  "yodel"
+ ],
+ "kept": {
+  "H2": [
+   "surmise",
+   "parley",
+   "deduce",
+   "confer",
+   "explore",
+   "negotiate",
+   "search",
+   "view",
+   "scrutinize",
+   "squint",
+   "scan",
+   "debate",
+   "speculate",
+   "deem",
+   "assay",
+   "yodel"
+  ],
+  "H8": [
+   "wave",
+   "review",
+   "realize",
+   "learn",
+   "choose",
+   "view",
+   "inspect",
+   "comprehend",
+   "explore",
+   "measure",
+   "deduce",
+   "fathom",
+   "ascertain",
+   "insure",
+   "speculate",
+   "apprehend",
+   "conclude",
+   "interpret",
+   "scrutinize",
+   "proofread"
+  ],
+  "H5": [
+   "convey",
+   "expound",
+   "symbolize",
+   "inform",
+   "televise",
+   "popularize",
+   "glorify",
+   "question"
+  ],
+  "H3": [
+   "hail",
+   "brief",
+   "address",
+   "explain",
+   "apprehend",
+   "govern",
+   "examine",
+   "express",
+   "pick",
+   "sing",
+   "conclude",
+   "evaluate"
+  ],
+  "H6": [
+   "challenge",
+   "describe",
+   "confide",
+   "preach",
+   "disseminate",
+   "expound",
+   "applaud",
+   "nod",
+   "telephone",
+   "warn"
+  ],
+  "H4": [
+   "assume",
+   "adopt",
+   "comprehend",
+   "assess",
+   "appraise",
+   "think"
+  ]
+ },
+ "pairs": {
+  "H2": [
+   {
+    "high": "surmise",
+    "low": "parley",
+    "control_distance": 0.283,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "deduce",
+    "low": "confer",
+    "control_distance": 0.491,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "explore",
+    "low": "negotiate",
+    "control_distance": 0.589,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "search",
+    "low": "view",
+    "control_distance": 0.664,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "scrutinize",
+    "low": "squint",
+    "control_distance": 0.775,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "scan",
+    "low": "debate",
+    "control_distance": 0.791,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "speculate",
+    "low": "deem",
+    "control_distance": 0.819,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "assay",
+    "low": "yodel",
+    "control_distance": 0.914,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "appraise",
+    "low": "adjudicate",
+    "control_distance": 0.951,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "probe",
+    "low": "experiment",
+    "control_distance": 1.101,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   }
+  ],
+  "H3": [
+   {
+    "high": "hail",
+    "low": "brief",
+    "control_distance": 0.155,
+    "controls": [
+     "fn_op_core",
+     "vn_event_count",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "address",
+    "low": "explain",
+    "control_distance": 0.318,
+    "controls": [
+     "fn_op_core",
+     "vn_event_count",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "apprehend",
+    "low": "govern",
+    "control_distance": 0.345,
+    "controls": [
+     "fn_op_core",
+     "vn_event_count",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "examine",
+    "low": "express",
+    "control_distance": 0.346,
+    "controls": [
+     "fn_op_core",
+     "vn_event_count",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "pick",
+    "low": "sing",
+    "control_distance": 0.347,
+    "controls": [
+     "fn_op_core",
+     "vn_event_count",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "conclude",
+    "low": "evaluate",
+    "control_distance": 0.352,
+    "controls": [
+     "fn_op_core",
+     "vn_event_count",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "probe",
+    "low": "explore",
+    "control_distance": 0.357,
+    "controls": [
+     "fn_op_core",
+     "vn_event_count",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "jog",
+    "low": "commend",
+    "control_distance": 0.365,
+    "controls": [
+     "fn_op_core",
+     "vn_event_count",
+     "ic_mean",
+     "frequency"
+    ]
+   }
+  ],
+  "H4": [
+   {
+    "high": "assume",
+    "low": "adopt",
+    "shared": "FN:Adopt_selection",
+    "polysemy_gap": 2,
+    "controls": [
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "assess",
+    "low": "appraise",
+    "shared": "FN:Assessing",
+    "polysemy_gap": 2,
+    "controls": [
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "think",
+    "low": "comprehend",
+    "shared": "FN:Awareness",
+    "polysemy_gap": 10,
+    "controls": [
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "read",
+    "low": "construe",
+    "shared": "FN:Categorization",
+    "polysemy_gap": 10,
+    "controls": [
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "mean",
+    "low": "dictate",
+    "shared": "FN:Causation",
+    "polysemy_gap": 4,
+    "controls": [
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "know",
+    "low": "believe",
+    "shared": "FN:Certainty",
+    "polysemy_gap": 6,
+    "controls": [
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "talk",
+    "low": "chat",
+    "shared": "FN:Chatting",
+    "polysemy_gap": 5,
+    "controls": [
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "pick",
+    "low": "select",
+    "shared": "FN:Choosing",
+    "polysemy_gap": 11,
+    "controls": [
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "determine",
+    "low": "deduce",
+    "shared": "FN:Coming_to_believe",
+    "polysemy_gap": 6,
+    "controls": [
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "convey",
+    "low": "signal",
+    "shared": "FN:Communication",
+    "polysemy_gap": 5,
+    "controls": [
+     "wn_senses"
+    ]
+   }
+  ],
+  "H5": {
+   "stratified_24": {
+    "lo_res_lo_prev": [
+     "convey",
+     "expound",
+     "publicize",
+     "appraise",
+     "construe",
+     "regard"
+    ],
+    "lo_res_hi_prev": [
+     "symbolize",
+     "inform",
+     "select",
+     "anticipate",
+     "instruct",
+     "evaluate"
+    ],
+    "hi_res_lo_prev": [
+     "televise",
+     "popularize",
+     "embellish",
+     "snarl",
+     "confer",
+     "sieve"
+    ],
+    "hi_res_hi_prev": [
+     "glorify",
+     "question",
+     "learn",
+     "shout",
+     "check",
+     "chat"
+    ]
+   },
+   "behavior_tested": [
+    "convey",
+    "expound",
+    "symbolize",
+    "inform",
+    "televise",
+    "popularize",
+    "glorify",
+    "question"
+   ],
+   "median_split": {
+    "ic_residual": 0.10267677335841974,
+    "prevalence": 2.254310981
+   }
+  },
+  "H6": [
+   {
+    "high": "challenge",
+    "low": "describe",
+    "control_distance": 0.227,
+    "controls": [
+     "wn_depth",
+     "wn_troponym_count",
+     "fn_op_core",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "confide",
+    "low": "preach",
+    "control_distance": 0.3,
+    "controls": [
+     "wn_depth",
+     "wn_troponym_count",
+     "fn_op_core",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "disseminate",
+    "low": "expound",
+    "control_distance": 0.35,
+    "controls": [
+     "wn_depth",
+     "wn_troponym_count",
+     "fn_op_core",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "applaud",
+    "low": "nod",
+    "control_distance": 0.404,
+    "controls": [
+     "wn_depth",
+     "wn_troponym_count",
+     "fn_op_core",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "telephone",
+    "low": "warn",
+    "control_distance": 0.514,
+    "controls": [
+     "wn_depth",
+     "wn_troponym_count",
+     "fn_op_core",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "proofread",
+    "low": "misconstrue",
+    "control_distance": 0.569,
+    "controls": [
+     "wn_depth",
+     "wn_troponym_count",
+     "fn_op_core",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "leak",
+    "low": "pad",
+    "control_distance": 0.581,
+    "controls": [
+     "wn_depth",
+     "wn_troponym_count",
+     "fn_op_core",
+     "ic_mean",
+     "frequency"
+    ]
+   },
+   {
+    "high": "phone",
+    "low": "ask",
+    "control_distance": 0.622,
+    "controls": [
+     "wn_depth",
+     "wn_troponym_count",
+     "fn_op_core",
+     "ic_mean",
+     "frequency"
+    ]
+   }
+  ],
+  "H8": [
+   {
+    "high": "wave",
+    "low": "review",
+    "control_distance": 0.143,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "realize",
+    "low": "learn",
+    "control_distance": 0.162,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "choose",
+    "low": "view",
+    "control_distance": 0.183,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "inspect",
+    "low": "comprehend",
+    "control_distance": 0.192,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "explore",
+    "low": "measure",
+    "control_distance": 0.213,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "deduce",
+    "low": "fathom",
+    "control_distance": 0.262,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "ascertain",
+    "low": "insure",
+    "control_distance": 0.295,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "speculate",
+    "low": "apprehend",
+    "control_distance": 0.299,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "conclude",
+    "low": "interpret",
+    "control_distance": 0.338,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   },
+   {
+    "high": "scrutinize",
+    "low": "proofread",
+    "control_distance": 0.346,
+    "controls": [
+     "ic_mean",
+     "frequency",
+     "wn_senses"
+    ]
+   }
+  ]
+ },
+ "s01_terms": [
+  "apprehend",
+  "ascertain",
+  "assay",
+  "brief",
+  "choose",
+  "comprehend",
+  "conclude",
+  "confer",
+  "debate",
+  "deduce",
+  "deem",
+  "explore",
+  "fathom",
+  "inspect",
+  "insure",
+  "interpret",
+  "learn",
+  "measure",
+  "negotiate",
+  "parley",
+  "pick",
+  "preach",
+  "proofread",
+  "realize",
+  "review",
+  "scan",
+  "scrutinize",
+  "search",
+  "sing",
+  "speculate",
+  "squint",
+  "surmise",
+  "view",
+  "wave",
+  "yodel"
+ ],
+ "scenarios": [
+  "s03",
+  "s07"
+ ],
+ "reps": 2,
+ "conditions": [
+  "compact",
+  "expanded"
+ ],
+ "control": {
+  "scenario_instruction": "directive_under_test",
+  "reps": 2
+ },
+ "h7": {
+  "composite_ranking": [
+   "pick",
+   "conclude",
+   "squint",
+   "brief",
+   "sing",
+   "surmise",
+   "preach",
+   "speculate",
+   "scrutinize",
+   "hail",
+   "nod",
+   "scan",
+   "yodel",
+   "explore",
+   "wave",
+   "realize",
+   "apprehend",
+   "review",
+   "deduce",
+   "question",
+   "glorify",
+   "debate",
+   "applaud",
+   "popularize",
+   "search",
+   "learn",
+   "confide",
+   "televise",
+   "telephone",
+   "choose",
+   "negotiate",
+   "examine",
+   "proofread",
+   "evaluate",
+   "measure",
+   "confer",
+   "adopt",
+   "explain",
+   "address",
+   "assume",
+   "challenge",
+   "warn",
+   "fathom",
+   "inspect",
+   "comprehend",
+   "ascertain",
+   "describe",
+   "assess",
+   "govern",
+   "appraise",
+   "interpret",
+   "assay",
+   "think",
+   "view",
+   "express",
+   "deem",
+   "parley",
+   "inform",
+   "disseminate",
+   "insure",
+   "expound",
+   "convey",
+   "symbolize"
+  ],
+  "composite_scores": {
+   "address": -1.157,
+   "adopt": -0.939,
+   "applaud": 0.423,
+   "appraise": -2.436,
+   "apprehend": 0.924,
+   "ascertain": -1.821,
+   "assay": -3.558,
+   "assess": -2.155,
+   "assume": -1.239,
+   "brief": 3.191,
+   "challenge": -1.451,
+   "choose": -0.414,
+   "comprehend": -1.697,
+   "conclude": 3.822,
+   "confer": -0.901,
+   "confide": -0.23,
+   "convey": -6.823,
+   "debate": 0.56,
+   "deduce": 0.676,
+   "deem": -4.383,
+   "describe": -1.83,
+   "disseminate": -5.825,
+   "evaluate": -0.805,
+   "examine": -0.695,
+   "explain": -1.102,
+   "explore": 1.319,
+   "expound": -6.227,
+   "express": -4.311,
+   "fathom": -1.569,
+   "glorify": 0.602,
+   "govern": -2.185,
+   "hail": 1.87,
+   "inform": -4.661,
+   "inspect": -1.649,
+   "insure": -5.909,
+   "interpret": -3.216,
+   "learn": -0.066,
+   "measure": -0.888,
+   "negotiate": -0.567,
+   "nod": 1.788,
+   "parley": -4.568,
+   "pick": 5.339,
+   "popularize": 0.208,
+   "preach": 2.234,
+   "proofread": -0.783,
+   "question": 0.603,
+   "realize": 1.096,
+   "review": 0.787,
+   "scan": 1.627,
+   "scrutinize": 1.918,
+   "search": 0.089,
+   "sing": 2.514,
+   "speculate": 2.211,
+   "squint": 3.745,
+   "surmise": 2.325,
+   "symbolize": -6.934,
+   "telephone": -0.409,
+   "televise": -0.242,
+   "think": -3.757,
+   "view": -3.821,
+   "warn": -1.471,
+   "wave": 1.106,
+   "yodel": 1.406
+  },
+  "concordant_terms": [
+   "address",
+   "adopt",
+   "applaud",
+   "appraise",
+   "ascertain",
+   "assay",
+   "assess",
+   "assume",
+   "brief",
+   "choose",
+   "conclude",
+   "confer",
+   "convey",
+   "deduce",
+   "evaluate",
+   "examine",
+   "explain",
+   "explore",
+   "expound",
+   "express",
+   "hail",
+   "inform",
+   "inspect",
+   "interpret",
+   "negotiate",
+   "nod",
+   "pick",
+   "preach",
+   "question",
+   "realize",
+   "scan",
+   "scrutinize",
+   "search",
+   "sing",
+   "speculate",
+   "squint",
+   "surmise",
+   "symbolize",
+   "telephone",
+   "think",
+   "view",
+   "wave",
+   "yodel"
+  ],
+  "components": [
+   "fn_op_core+",
+   "vn_event_count+",
+   "fn_scenario_degree+",
+   "dispersion-",
+   "ic_residual(in envelope)+",
+   "prevalence+"
+  ]
+ }
+}

@@ -11,7 +11,12 @@ Usage:
 
 CLI:
     python -m sc.runner --scenario-id s01 [--instruction "..."] \
-        [--system-prompt "..."] [--temperature 0.0] [--max-tokens 1024]
+        [--system-prompt "..."] [--temperature 0.0] [--max-tokens 1024] \
+        [--split all]
+
+Use --split dev|heldback to restrict runs to one side of the deterministic
+dev/held-back split recorded in split.json (dev = tuning; heldback = final
+comparisons only). The default, all, ignores the split.
 """
 
 from __future__ import annotations
@@ -35,6 +40,8 @@ DEFAULT_TIMEOUT_SECONDS = 120.0
 DEFAULT_MAX_RATE_LIMIT_RETRIES = 3
 DEFAULT_MAX_TOKENS = 1024
 SCENARIOS_PATH = Path(__file__).resolve().with_name("scenarios.yaml")
+SPLIT_PATH = Path(__file__).resolve().with_name("split.json")
+SPLIT_NAMES = ("dev", "heldback", "all")
 
 REQUIRED_SCENARIO_FIELDS = (
     "id",
@@ -107,6 +114,53 @@ def get_scenario(
     raise KeyError(
         f"Unknown scenario_id {scenario_id!r}; available: {available}"
     )
+
+
+def load_split(path: str | Path = SPLIT_PATH) -> dict[str, list[str]]:
+    """Load and validate the dev/held-back split from ``split.json``.
+
+    Returns a dict with keys ``dev`` and ``heldback``, each a list of scenario
+    ids. Raises ValueError if the file is missing, malformed, or the two sets
+    overlap or do not cover the scenarios in ``scenarios.yaml``.
+    """
+    path = Path(path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    dev = data.get("dev")
+    heldback = data.get("heldback")
+    if not isinstance(dev, list) or not isinstance(heldback, list):
+        raise ValueError(f"Split file {path} must have 'dev' and 'heldback' lists")
+    dev, heldback = [str(s) for s in dev], [str(s) for s in heldback]
+    overlap = set(dev) & set(heldback)
+    if overlap:
+        raise ValueError(f"Split file {path} has overlapping ids: {sorted(overlap)}")
+    known = {s["id"] for s in load_scenarios()}
+    unknown = (set(dev) | set(heldback)) - known
+    if unknown:
+        raise ValueError(
+            f"Split file {path} references unknown scenario ids: {sorted(unknown)}"
+        )
+    return {"dev": dev, "heldback": heldback}
+
+
+def filter_scenarios_by_split(
+    split: str,
+    scenarios: list[dict[str, Any]] | None = None,
+    split_path: str | Path = SPLIT_PATH,
+) -> list[dict[str, Any]]:
+    """Return the scenarios belonging to ``split`` (``dev``|``heldback``|``all``).
+
+    ``all`` returns every scenario unchanged. For ``dev``/``heldback`` only
+    scenarios whose id is listed in ``split.json`` under that key are kept,
+    preserving the order of ``scenarios``.
+    """
+    if split not in SPLIT_NAMES:
+        raise ValueError(f"Unknown split {split!r}; expected one of {SPLIT_NAMES}")
+    if scenarios is None:
+        scenarios = load_scenarios()
+    if split == "all":
+        return list(scenarios)
+    allowed = set(load_split(split_path)[split])
+    return [s for s in scenarios if s["id"] in allowed]
 
 
 def _resolve_api_key(api_key: str | None) -> str:
@@ -308,7 +362,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--base-url", default=BASE_URL)
+    parser.add_argument(
+        "--split",
+        choices=list(SPLIT_NAMES),
+        default="all",
+        help="Restrict the run to one side of the dev/held-back split in "
+        "split.json: 'dev' (tuning) or 'heldback' (final comparisons only); "
+        "'all' (default) ignores the split. A scenario outside the selected "
+        "split is rejected.",
+    )
     args = parser.parse_args(argv)
+
+    selected = filter_scenarios_by_split(args.split)
+    if not any(s["id"] == args.scenario_id for s in selected):
+        split_ids = load_split()[args.split] if args.split != "all" else None
+        raise SystemExit(
+            f"error: scenario {args.scenario_id!r} is not in the "
+            f"{args.split!r} split ({split_ids}); refusing to run it. "
+            f"Use --split all to bypass the split."
+        )
 
     result = run_scenario(
         args.scenario_id,

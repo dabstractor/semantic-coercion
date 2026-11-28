@@ -1,0 +1,5 @@
+{
+  "dev": ["s01", "s02", "s03", "s04", "s06", "s07", "s10", "s11"],
+  "heldback": ["s05", "s08", "s09", "s12"],
+  "rationale": "Deterministic hash-based 8/4 split of the 12 scenarios in sc/scenarios.yaml (PRD S3: keep separate development and held-back evaluation tasks; never tune against final tests). Algorithm: rank scenario ids by sha256('sc-split-v1:' + id) hex digest (ties broken by id), first 8 -> dev, last 4 -> heldback. Fully reproducible: python3 -c \"import hashlib; ids=[f's{i:02d}' for i in range(1,13)]; ranked=sorted(ids, key=lambda s:(hashlib.sha256(f'sc-split-v1:{s}'.encode()).hexdigest(), s)); print(ranked[:8], ranked[8:])\" yields dev=['s01','s02','s03','s04','s06','s07','s10','s11'], heldback=['s05','s08','s09','s12']. Rule: dev set is for tuning candidates/rubrics/judges during development; heldback set is reserved exclusively for final comparisons and must never be used for tuning. sc/runner.py enforces this via --split dev|heldback|all."
+}

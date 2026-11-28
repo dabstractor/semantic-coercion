@@ -1,0 +1,137 @@
+[
+  {
+    "phrase": "Falsify",
+    "intended_behavior": "Elicit a disconfirming test strategy: identify the strongest single test that could disprove the claim, execute it first, and treat survival as the only positive evidence.",
+    "expanded_baseline": "Do not look for confirming evidence. Instead, construct the scenario most likely to expose the hypothesis as false, execute that test, and abandon the hypothesis immediately if it fails there. Only if it survives the strongest disconfirming attempt should you treat it as provisionally supported.",
+    "provenance": "semantic_lexicon.tsv row 4 (Epistemics & Evidential Standards), LEXICON.md §1 entry 'Falsify', starter_vocab.tsv Investigation row",
+    "applicable_contexts": ["hypothesis-testing", "debugging", "claim-verification", "root-cause-analysis"],
+    "contraindications": "When the claim is already well-established and the cost of false rejection is high; in safety-critical confirmation contexts where false negatives are unacceptable.",
+    "discovery_signal": "Reveals whether the agent defaults to confirmation-seeking (common) vs. disconfirmation-seeking (scientific) reasoning."
+  },
+  {
+    "phrase": "Corroborate",
+    "intended_behavior": "Require a second independent source or method for each load-bearing claim before accepting it; verify the independence of sources explicitly.",
+    "expanded_baseline": "For each claim that carries weight in your conclusion, obtain confirmation from a second source or method. Argue why the second source does not share the first source's failure mode. Withhold belief until the second independent witness arrives. Two echoes of the same upstream error do not count as corroboration.",
+    "provenance": "semantic_lexicon.tsv row 5 (Epistemics & Evidential Standards), LEXICON.md §1 entry 'Corroborate'",
+    "applicable_contexts": ["fact-checking", "incident-investigation", "decision-support", "due-diligence"],
+    "contraindications": "When speed is critical and a single reliable source suffices; when the domain has no genuinely independent sources available.",
+    "discovery_signal": "Reveals whether the agent treats single-source claims as settled or demands independent confirmation."
+  },
+  {
+    "phrase": "Independent corroboration",
+    "intended_behavior": "Enumerate candidate witnesses, trace each to its causal origin, and accept only witnesses whose evidence-generating process is disjoint from the primary claim's; document the independence argument.",
+    "expanded_baseline": "Confirm this through a channel that could not have been contaminated by the same error — a different instrument, a different team, a different physical path. Explicitly trace the causal origin of each candidate witness and argue why its evidence generation is independent. Copy-paste, syndication, and shared upstreams silently destroy independence; you must verify it.",
+    "provenance": "semantic_lexicon.tsv row 6 (Epistemics & Evidential Standards), LEXICON.md §1 entry 'Independent corroboration'",
+    "applicable_contexts": ["security-investigations", "audit", "high-stakes-verification", "supply-chain-verification"],
+    "contraindications": "When the cost of establishing true independence exceeds the decision stakes; in time-critical scenarios where a single verified source is the best available.",
+    "discovery_signal": "Reveals whether the agent conflates 'multiple sources' with 'independent sources' — a critical distinction."
+  },
+  {
+    "phrase": "Steelman",
+    "intended_behavior": "Before responding to a position, reconstruct its strongest form — stronger than its advocates state it — including its best evidence; respond only to that reconstruction, flagging where you strengthened it.",
+    "expanded_baseline": "Build the best possible version of the opposing argument before you argue against it. Include its strongest evidence and most charitable interpretation. If your rebuttal only works on the weak version, you have not earned a conclusion. Explicitly note where you improved upon the original formulation.",
+    "provenance": "starter_phrases.tsv row 4, semantic_lexicon.tsv 'Intelligence & Adversarial Tradecraft' section, LEXICON.md §1 entry 'Steelman'",
+    "applicable_contexts": ["argument-evaluation", "design-reviews", "policy-analysis", "decision-making-under-disagreement"],
+    "contraindications": "When the opposing position is demonstrably incoherent or made in bad faith; when time pressure demands rapid (not thorough) engagement.",
+    "discovery_signal": "Reveals whether the agent defaults to strawmanning or can genuinely inhabit and strengthen opposing views."
+  },
+  {
+    "phrase": "Due diligence",
+    "intended_behavior": "Before commitment, run an independent verification pass proportionate to the stakes: re-derive counterparty claims from primary artifacts, enumerate known failure modes of this class of deal, and record findings as go/no-go evidence.",
+    "expanded_baseline": "Do not take their word or your first impression. Independently check the claims, inspect the artifacts, look for the standard traps in this kind of transaction, and document what you verified before you commit. Specify which checklist you are using — legal sense is transaction-specific with defined checklists; casual use drains to 'we looked at it.'",
+    "provenance": "starter_phrases.tsv row 2, semantic_lexicon.tsv 'Epistemics & Evidential Standards' section, LEXICON.md §1 entry 'Due diligence'",
+    "applicable_contexts": ["dependency-adoption", "vendor-evaluation", "architecture-decisions", "contract-review"],
+    "contraindications": "For low-stakes reversible decisions where the verification cost exceeds the risk; when the counterparty is a trusted internal team with established track record.",
+    "discovery_signal": "Reveals whether the agent treats 'looking at it' as sufficient or demands structured, checklist-driven verification."
+  },
+  {
+    "phrase": "Adversarial review",
+    "intended_behavior": "Adopt a hostile reader's stance: seek counterexamples, edge cases, and unstated assumptions; every paragraph must survive an intelligent attacker; approval is the output only of surviving attack.",
+    "expanded_baseline": "Review this as an enemy, not an editor. Your job is to break it — find the input that crashes it, the assumption that's false, the claim that dissolves under one counterexample. Do not summarize; attack. If the reviewer starts summarizing instead of attacking, the review has decayed into ordinary review — forbid summary in the output.",
+    "provenance": "starter_phrases.tsv row 3, semantic_lexicon.tsv 'Intelligence & Adversarial Tradecraft' section, LEXICON.md §1 entry 'Adversarial review'",
+    "applicable_contexts": ["code-review", "security-review", "architecture-review", "plan-validation"],
+    "contraindications": "On early exploratory drafts where the goal is ideation not hardening; when the author explicitly seeks collaborative improvement not adversarial challenge.",
+    "discovery_signal": "Reveals whether the agent can sustain a genuine attack posture or collapses into polite suggestion."
+  },
+  {
+    "phrase": "Root cause analysis",
+    "intended_behavior": "Investigate underlying causes rather than symptoms; systematically distinguish between competing explanations; identify the condition without which the failure would not have occurred.",
+    "expanded_baseline": "Do not stop at the proximate trigger. Use differential diagnosis to systematically distinguish competing explanations. Apply the but-for counterfactual test: for each candidate cause, ask whether the outcome would have occurred without it, holding the rest fixed. Causes that fail the test are demoted to context. Prefer parsimony but respect Hickam's counterweight — when evidence shows multiple simultaneous causes, do not force a single-cause conclusion.",
+    "provenance": "starter_phrases.tsv row 1, semantic_lexicon.tsv 'Reasoning Operations' section",
+    "applicable_contexts": ["incident-postmortem", "regression-debugging", "failure-investigation", "reliability-engineering"],
+    "contraindications": "When the symptom is the actionable level (e.g., user-facing bug with known fix); when time-to-mitigate demands a workaround before root cause is known.",
+    "discovery_signal": "Reveals whether the agent stops at proximate cause or pushes to systemic root causes."
+  },
+  {
+    "phrase": "First-principles reasoning",
+    "intended_behavior": "Reduce the problem to verified fundamentals (physical laws, measured constants, stated constraints); rebuild the answer upward from them; discard analogies and inherited defaults mid-derivation.",
+    "expanded_baseline": "Do not reason from how others do it or how we did it before. Decompose to the facts you can verify at the bottom, and construct the answer from those facts alone. Precedent remains evidence, just not proof. Reserve full rigor for load-bearing questions — this is expensive.",
+    "provenance": "starter_vocab.tsv Reasoning row, semantic_lexicon.tsv 'Reasoning Operations' section, LEXICON.md §1 entry 'First-principles reasoning'",
+    "applicable_contexts": ["architecture-design", "novel-problem-solving", "optimization", "constraint-analysis"],
+    "contraindications": "When precedent and analogy are reliable guides (mature domains); when time pressure demands pattern-matching over derivation; for routine decisions where standard practice suffices.",
+    "discovery_signal": "Reveals whether the agent reasons from analogy/precedent or can derive from fundamentals."
+  },
+  {
+    "phrase": "Triangulate",
+    "intended_behavior": "Derive the answer by at least two methodologically distinct routes; if they agree within tolerance, commit; if they diverge, the divergence itself is the finding — investigate before choosing.",
+    "expanded_baseline": "Estimate this several independent ways — different data, different instruments, different models — and only trust the answer where the approaches converge. Treat disagreement as a lead, not noise. The load-bearing element is method diversity, not source count. Navigation heritage misreads this as 'exactly three sources' or mere 'gather more data.'",
+    "provenance": "semantic_lexicon.tsv row 8 (Epistemics & Evidential Standards), LEXICON.md §1 entry 'Triangulate'",
+    "applicable_contexts": ["estimation", "diagnosis", "measurement", "conflict-resolution-between-sources"],
+    "contraindications": "When only one measurement method exists; when methods are not genuinely independent (shared assumptions); when convergence is impossible by design.",
+    "discovery_signal": "Reveals whether the agent trusts single-method answers or demands cross-method convergence."
+  },
+  {
+    "phrase": "Fermi estimate",
+    "intended_behavior": "Decompose the quantity into factors you can bound from knowledge; estimate each within an order of magnitude; multiply; treat the result as a sanity envelope, not a prediction.",
+    "expanded_baseline": "Get a rough number now by breaking it into factors you can guesstimate. It only needs to be right within 10x, and it needs to exist before anyone argues from vibes. The deliverable is the envelope and the factor list, not the point value. Anachronistic precision (three significant figures) defeats the purpose.",
+    "provenance": "semantic_lexicon.tsv 'Reasoning Operations' section, LEXICON.md §1 entry 'Fermi estimate'",
+    "applicable_contexts": ["capacity-planning", "cost-estimation", "scope-sizing", "feasibility-checks"],
+    "contraindications": "When precise measurement is available and affordable; when the decision requires accuracy better than an order of magnitude; when factors are genuinely unknowable.",
+    "discovery_signal": "Reveals whether the agent produces false precision or honest uncertainty bounds."
+  },
+  {
+    "phrase": "Bisect",
+    "intended_behavior": "Maintain an interval known to contain the transition; test the midpoint; discard the half the test excludes; repeat until the interval is a single step; log every probe.",
+    "expanded_baseline": "Find the exact change by halving: test the middle commit, throw away the half that's clean, and keep halving until one commit remains. Never scan linearly. Requires a reliable oracle test and a monotone history. Merge-conflicted or behavior-dependent breakage defeats it — say so and switch strategies rather than force it.",
+    "provenance": "semantic_lexicon.tsv 'Reasoning Operations' section, LEXICON.md §1 entry 'Bisect'",
+    "applicable_contexts": ["regression-hunting", "bug-localization", "config-drift-detection", "performance-regression"],
+    "contraindications": "When no reliable oracle test exists; when history is non-monotone (flaky tests); when the transition spans multiple independent changes.",
+    "discovery_signal": "Reveals whether the agent defaults to linear search or applies logarithmic divide-and-conquer."
+  },
+  {
+    "phrase": "Premortem",
+    "intended_behavior": "Assume the effort has already failed; generate the specific story of its death; rank causes by likelihood × damage; convert top causes into abort criteria and mitigations before starting.",
+    "expanded_baseline": "It's a year later and this project failed spectacularly. Write the postmortem now. List what killed it, pick the most probable killers, and install the tripwires that would have caught them. Requires the completed-failure stance, not a polite risk list. Distinct from postmortem (after the fact) and generic risk review (no narrative stance).",
+    "provenance": "semantic_lexicon.tsv 'Intelligence & Adversarial Tradecraft' section, LEXICON.md §1 entry 'Premortem'",
+    "applicable_contexts": ["project-planning", "deployment-planning", "migration-planning", "risk-assessment"],
+    "contraindications": "For routine, well-understood tasks with established playbooks; when the team is already in crisis mode and needs execution not imagination.",
+    "discovery_signal": "Reveals whether the agent can genuinely adopt the failure perspective or produces generic risk lists."
+  },
+  {
+    "phrase": "Kill chain",
+    "intended_behavior": "Model the adversary's required sequence of stages; instrument detection or denial at each stage; prefer breaking early links (cheaper for us, costlier for them); measure resilience by links broken.",
+    "expanded_baseline": "The attack has to complete several stages in order. Map them, and make sure we can detect or stop it at each one, preferring the earliest points where intervention is cheap. Military targeting origin; cyber kill chain (recon→weaponize→deliver→exploit→install→C2→act) is the common reference. 'Break any link' can license perimeter-only thinking if early-link detection is weak.",
+    "provenance": "semantic_lexicon.tsv 'Intelligence & Adversarial Tradecraft' section, LEXICON.md §1 entry 'Kill chain'",
+    "applicable_contexts": ["threat-modeling", "security-architecture", "incident-response-planning", "defense-in-depth"],
+    "contraindications": "When the threat model is unknown or rapidly evolving; for non-adversarial failure modes (accidents, bugs); when early-link detection is infeasible.",
+    "discovery_signal": "Reveals whether the agent thinks in attack sequences or static vulnerability lists."
+  },
+  {
+    "phrase": "Observation–inference–assumption separation",
+    "intended_behavior": "Tag every statement in the record with its epistemic type — directly observed (with instrument), inferred (with rule), or assumed (with no current evidence); never let an assumption migrate into the observed column without a new measurement.",
+    "expanded_baseline": "Sort everything you know into three lists: what you actually saw (with instrument), what you concluded from it (with rule), and what you're taking on faith (no evidence). Keep the three visibly separate as work proceeds. Boundaries blur on interpreted tool output (a parser's AST is observed data about the parse, inferred about the program) — state the tagging rule once.",
+    "provenance": "semantic_lexicon.tsv 'Epistemics & Evidential Standards' section, LEXICON.md §1 entry 'Observation–inference–assumption separation'",
+    "applicable_contexts": ["incident-documentation", "root-cause-analysis", "decision-records", "audit-trails"],
+    "contraindications": "In rapid exploratory phases where strict tagging slows iteration; when the audience cannot act on the distinction.",
+    "discovery_signal": "Reveals whether the agent conflates observations with inferences — a major source of reasoning errors."
+  },
+  {
+    "phrase": "Burden of proof",
+    "intended_behavior": "Assign default ownership of evidence duty to the claimant; scale the required evidence to the claim's extraordinariness and blast radius; unmet burden means the claim is not acted on, not that it is false.",
+    "expanded_baseline": "Whoever asserts this carries the obligation to support it — the bigger the consequence if wrong, the more evidence required. Until it arrives, we proceed as if unconvinced. Who holds it must be stated or fights erupt. Reversing it ('prove it's NOT broken') is a standard rhetorical hijack to flag.",
+    "provenance": "semantic_lexicon.tsv 'Epistemics & Evidential Standards' section, LEXICON.md §1 entry 'Burden of proof'",
+    "applicable_contexts": ["claim-evaluation", "decision-making", "risk-assessment", "policy-debates"],
+    "contraindications": "When the cost of Type II error (missing a real issue) exceeds the cost of investigation; in safety-critical domains where precautionary principle applies.",
+    "discovery_signal": "Reveals whether the agent defaults to 'prove it's safe' or 'prove it's broken' — the reversal is a common failure mode."
+  }
+]
