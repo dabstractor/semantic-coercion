@@ -1,0 +1,185 @@
+diff --git a/autonomy/GOVERNANCE.md b/autonomy/GOVERNANCE.md
+index 741131b..517c89a 100644
+--- a/autonomy/GOVERNANCE.md
++++ b/autonomy/GOVERNANCE.md
+@@ -16,7 +16,7 @@ Goals are strictly ordered (P1, P2, …). An autonomous run must pick work from
+ If the operator has recorded a decision (in STATE.md `blockers` or `lessons`, or in a separate decision log), it is binding until explicitly reversed by the operator.
+ 
+ **Rule G4 — Human stop beats everything.**  
+-If `~/.pi/agent/STOP` exists, the run appends "STOP honored" to the run log and exits immediately. The agent never creates or deletes this file.
++If `~/.pi/agent/STOP` exists, the run appends "STOP honored" to the run log and exits immediately. The agent never creates or deletes this file. (See also G37 in §10 — same rule, persistence context.)
+ 
+ ---
+ 
+@@ -27,19 +27,17 @@ A metric entry in the STATE.md table is incomplete unless its "definition / sour
+ - **Source:** the data file(s) or command(s) used to compute it (e.g., `runs.jsonl`, `git log`, `heartbeat`, `crashes.json`)
+ - **Target:** the desired value or threshold that constitutes "healthy" (e.g., `coverage >= 0.9`, `fail_streak == 0`)
+ 
+-**Rule G6 — Metrics are hypotheses, not goals.**  
+-Improving a metric is not success unless the metric has been validated (Rule G7). The STATE.md table tracks validation status implicitly: rows with `unmeasured` or no target are unvalidated hypotheses.
++**Rule G6 — Metric improvement without validation is not progress.**  
++A run may not claim progress on a metric whose STATE.md row has `status: proposed` or `unmeasured`. Progress claims require `status: validated` (per G7) or at minimum `defined` with a recorded baseline measurement from this run.
+ 
+-**Rule G7 — Validation requires independent evidence.**  
+-A metric graduates from "proposed" to "validated" only when:
+-- A critic (human or autonomous) has challenged its link to the goal
+-- A verifier has tested that link against independent examples/outcomes
+-- The orchestrator records the evidence in `lessons` or a metric-specific log
++**Rule G7 — Validation gate: critic + verifier + recorded evidence.**  
++A metric graduates from `proposed` → `validated` only when STATE.md `lessons` (or a linked validation log) contains: (1) a critic's written challenge to the metric→goal link, (2) a verifier's test of that link against ≥2 independent examples/outcomes not used in metric design, (3) the orchestrator's signed acceptance. All three must reference distinct runs or agents. Without all three, status remains `proposed`.
+ 
+ **Rule G8 — Metric gaming detection is mandatory.**  
+ Every metric definition must include (in STATE.md `lessons` or a linked doc):
+ - How it could be gamed (improve while real outcome worsens)
+ - Countermeasures or independent checks
++This analysis is required at metric creation (METRICS.md row addition) and at each validation (G7). The run adding a metric must append the gaming analysis to STATE.md `lessons` with tag `gaming-analysis:<metric_id>`.
+ 
+ **Rule G9 — Retire misleading metrics.**  
+ If evidence shows a metric is misleading or redundant, it is moved to a "retired" section in STATE.md with the retirement rationale. It is never silently deleted.
+@@ -48,23 +46,23 @@ If evidence shows a metric is misleading or redundant, it is moved to a "retired
+ 
+ ## 3. Iteration Loop (Per-Run Contract)
+ 
+-**Rule G10 — One bounded objective per run.**  
+-From STATE.md `next`, pick exactly one top item that fits the wall-clock budget (~50 min). Record it in `working_on` at start.
++**Rule G10 — One objective at a time; pull the next when done early.**  
++From BACKLOG.md (not STATE.md `next`), pick the top open, not-in-flight item that fits the remaining budget. Record it in `working_on` at start. If the objective completes with budget remaining, pull the next BACKLOG item and continue. Do not exit with unused budget unless `~/.pi/agent/STOP` exists.
+ 
+ **Rule G11 — Recovery first.**  
+ If the last STATE.md run-log entry has no matching "ended" line, resume its `working_on` before any new work. Check `crashes.json` for entries newer than the last ok run.
+ 
+ **Rule G12 — Delegate per COMMS-PROTOCOL.md.**  
+-Subagents (`nim-*`) are launched with `briefId` (parent-generated). Children echo it in supervisor asks. No polling; native completion wakes parent. One writer per directory.
++Subagents (`nim-*`) are launched with `briefId` (parent-generated). Children echo it in supervisor asks. One writer per directory. (Polling prohibited per G33.)
+ 
+ **Rule G13 — Provider failure = do it directly, record in blockers.**  
+-If a nim-* spawn fails because its provider has no key in the environment, the parent does the work directly and records the failure in STATE.md `blockers`. Never stall waiting.
++If a nim-* spawn fails because its provider has no key in the environment, the parent does the work directly and records the failure in STATE.md `blockers`. Never stall waiting. Provider spawn failure must be detected within 90 s (per BRIEF.md models.conf chain fast-fail).
+ 
+-**Rule G14 — Verify by executing, not by reading.**  
+-"Verified" means the code/command ran under the real trigger environment (systemd-run for revival, not interactive shell). Unit tests pass in the repo's test environment.
++**Rule G14 — Verify by executing, not by reading; claim "verified" only for this run under real trigger.**  
++"Verified" means the code/command ran under the real trigger environment (systemd-run for revival, not interactive shell) and was executed in this run. Unit tests pass in the repo's test environment. (See also §11 Lessons G40 — same rule.)
+ 
+-**Rule G15 — Stop launching subagents at 70% budget.**  
+-Reserve the final 30% for measurement, liveness duty, externalization, and commit.
++**Rule G15 — Stop launching subagents at 70% budget; reserve 30% for measurement, liveness, externalization, commit.**  
++Enforced by the run: at 70% of wall-clock budget, the parent must not launch new nim-* children; any in-flight children continue.
+ 
+ ---
+ 
+@@ -73,8 +71,8 @@ Reserve the final 30% for measurement, liveness duty, externalization, and commi
+ **Rule G16 — Recompute every metric from real data.**  
+ Run `autonomy/metrics.py --format state` and update the STATE.md table. Never fabricate a number; write "unmeasured" and how you will measure it.
+ 
+-**Rule G17 — Add one new candidate metric per run if a better signal exists.**  
+-If the current metrics miss an important dimension, propose a new metric with source, target, and gaming analysis. Add it to the table as "proposed".
++**Rule G17 — Metric gap review every run; propose if coverage < 1.0.**  
++Each run computes O6 `metric_coverage` (processes with metric+automated-collector / total processes from METRICS.md). If O6 < 1.0, the run must propose at least one new candidate metric for an unmeasured process, with source, target, and gaming analysis (G8), added to METRICS.md as `status: proposed`.
+ 
+ ---
+ 
+@@ -83,8 +81,8 @@ If the current metrics miss an important dimension, propose a new metric with so
+ **Rule G18 — Run `autonomy/revive/status.sh`.**  
+ If it reports the timer or cron as unhealthy, run `autonomy/revive/install.sh`, confirm status.sh is clean, and record it in the run log.
+ 
+-**Rule G19 — Never stop or disable `sc-revive.timer`.**  
+-The timer is the heartbeat. The agent only maintains it.
++**Rule G19 — Never stop or disable `sc-revive.timer` or its crontab line; both self-heal each other.**  
++The timer and the cron entry are co-primary heartbeats. The agent maintains both. `install.sh` restores both; `status.sh` checks both. Disabling either is a `blocker` requiring immediate repair.
+ 
+ **Rule G20 — Edits to `autonomy/revive/*` must pass validation before commit.**  
+ ```bash
+@@ -97,12 +95,13 @@ Then commit and run `install.sh` — this refreshes the integrity manifest and m
+ 
+ ## 6. Externalization (Mandatory Every Run)
+ 
+-**Rule G21 — Update STATE.md before any long operation and at 85% budget.**  
+-Update: `working_on`, `next` (re-prioritized), `lessons`, `blockers`, metrics table, and a run-log line:
++**Rule G21 — Externalize STATE.md at 85% budget and before any operation estimated >10 min.**  
++Update: `working_on`, `next` (re-prioritized from BACKLOG.md), `lessons`, `blockers`, metrics table, and run-log line:
+ ```
+ <timestamp> began: <one-line summary>
+ <timestamp> ended: <outcome> ; metrics: <3 key numbers>
+ ```
++At 85% of wall-clock budget, stop all work and perform this update regardless of unfinished tasks.
+ 
+ **Rule G22 — Bad news stated plainly in `blockers`.**  
+ No euphemisms. "Provider X has no key in systemd env" not "Provider X unavailable".
+@@ -121,8 +120,8 @@ Record why in the run log before exiting. A run that changes nothing is a failur
+ 
+ ## 8. Honesty
+ 
+-**Rule G25 — Claim "verified" only for things executed this run.**  
+-Record failures as first-class results. "Unmeasured" is honest; a fabricated number is a defect.
++**Rule G25 — RESERVED (merged into G14).**  
++Claim "verified" only for things executed this run under the real trigger environment — see G14.
+ 
+ **Rule G26 — Evidence over vibes.**  
+ Every role assignment, protocol choice, and product claim cites a measurement (run log entry, test output, git commit, metric computation).
+@@ -143,8 +142,8 @@ Parent records returned `runId` (+ workflowRunId/key/childIndex). Replies correl
+ **Rule G30 — `received` ≠ work done.**  
+ Mesh ACK = queued/delivered only. Mesh asks carry `deadlineAt`; on timeout inspect status/presence, retry once, then escalate to Mattermost.
+ 
+-**Rule G31 — Never infer death from `lastUpdate` age.**  
+-Prefer recorded runner PID; check `status` on attention notices. Steer a live child; resume a completed one; answer a pending supervisor request before steering.
++**Rule G31 — Liveness via PID and attention notices, not timestamps.**  
++To determine child/worker status: (1) read recorded runner PID from launch record; (2) check process existence and CPU/io; (3) check for pending supervisor `input_required` notices. Never use `lastUpdate` age alone. If PID dead and no completion artifact → treat as failed. If PID alive but zero CPU/io >10 min → investigate per G42.
+ 
+ **Rule G32 — Idempotency: retries reuse `briefId + attempt` as key.**  
+ Receivers keep a bounded processed-ID cache.
+@@ -165,8 +164,8 @@ Next session detects it and resumes: check `crashes.json`, run-history, backgrou
+ **Rule G36 — Unexplained worker inactivity triggers investigation.**  
+ A child/background job/worker that goes quiet without completing is not "probably fine": check status/output, determine alive/stuck/dead, act (steer, retry, or report with evidence).
+ 
+-**Rule G37 — Intentional human shutdown overrides everything.**  
+-If the operator explicitly stopped the work, never resurrect or resume it. Human stop beats persistence, always.
++**Rule G37 — RESERVED (duplicate of G4).**  
++Intentional human shutdown overrides everything — see G4.
+ 
+ ---
+ 
+@@ -178,8 +177,8 @@ Shell exports do not exist under systemd. `install.sh` step 4 captures them from
+ **Rule G39 — A loop that fails fast and alerts only into its own DB is indistinguishable from sleep.**  
+ Fix: external alert (Mattermost), fail-streak counters, gap detection, visible ledger. (Evidence: 616 cycles ≈ 2 days of silent failure)
+ 
+-**Rule G40 — "Verified" means executed under the real trigger environment.**  
+-Systemd-run for revival, not interactive shell. (Evidence: smoke tests passed interactively but failed under systemd until env fixed)
++**Rule G40 — RESERVED (duplicate of G14).**  
++"Verified" means executed under the real trigger environment — see G14.
+ 
+ **Rule G41 — Keep the LLM out of the trigger path.**  
+ Revival = dumb bash + systemd timer + cron; the agent only does work. (Evidence: boot.sh is pure bash; no LLM calls in timer path)
+@@ -204,12 +203,28 @@ Relocation test: `mkdir /tmp/test && cd /tmp/test && <skill-install>` must produ
+ 
+ ## 13. Change Control for This Document
+ 
+-**Rule G46 — GOVERNANCE.md changes require operator approval OR a recorded autonomous decision with evidence.**  
+-An autonomous run may propose a change by appending to STATE.md `lessons` with the proposed diff and rationale. The operator ratifies or overrules in the next interaction.
++**Rule G46 — GOVERNANCE.md changes require explicit operator approval before taking effect.**  
++An autonomous run may propose a change by appending to STATE.md `lessons` with the proposed diff, rationale, and evidence. The change does NOT take effect in that run. The operator must explicitly approve (by editing GOVERNANCE.md or recording approval in STATE.md) before the next run applies it. Unapproved proposals are inert.
+ 
+ **Rule G47 — Every change to GOVERNANCE.md is logged in STATE.md run log.**  
+ Format: `<timestamp> governance: <one-line summary of change>`
+ 
+ ---
+ 
+-*End of GOVERNANCE.md — derived 2026-11-28T08:00Z (03:00 EST run)*
+\ No newline at end of file
++## 14. Missing Doctrine Rules (Added by Review)
++
++**Rule G48 — Metrics-first gate: no implementation before metric definition.**  
++Before any file-writing work begins, the BACKLOG item must name at least one METRICS.md `id` it moves, and that metric must have `status: defined` or `automated` (i.e., question, formula, source, collector, target all filled). If the metric is `idea`, the run must define it first (promote to `defined`) before implementation. Record the metric id in STATE.md `working_on` alongside the BACKLOG item.
++
++**Rule G49 — Research swarm trigger at low backlog depth.**  
++At the start of every run (after recovery), count open, not-in-flight, implementable items in BACKLOG.md. If fewer than 3, the run must launch a research swarm per BRIEF.md step 11 / BACKLOG B10: at least 3 nim-research/nim-scout children with distinct lenses (internal evidence, OSS/competitor, academic, failure/risk, cost/effort) writing evidence-backed items to BACKLOG.md. This swarm work counts toward the run's budget and metrics.
++
++**Rule G50 — Work-tree lanes mandatory for file-writing work; main is frozen while lanes are open.**  
++Any BACKLOG item that writes files must be implemented in a dedicated git worktree: `git worktree add ../<repo>-<id> -b lane/<id>`. The parent (orchestrator) is the only entity that merges lanes to main, and only after the lane passes its validator gate. While a lane worktree exists for a BACKLOG item, no run may edit the main worktree for that item's scope. Violations are recorded in STATE.md `blockers`.
++
++**Rule G51 — Record, don't remember: durable files are the only memory.**  
++No run may rely on session context, LLM context window, or unwritten intent to carry state across invocations. Every decision, lesson, idea, metric value, and work assignment must be written to STATE.md, BACKLOG.md, METRICS.md, or a run-log line before the run ends. If it isn't written, it didn't happen.
++
++---
++
++*End of GOVERNANCE.md — derived 2026-11-28T08:00Z (03:00 EST run); reviewed and edited 2026-11-28T13:00Z*
