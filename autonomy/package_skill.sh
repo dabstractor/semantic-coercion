@@ -45,7 +45,11 @@ render_template() { # $1=src $2=dst : substitute @@REPO@@/@@KIT_REL@@/@@CFG@@.
   e_repo=$(printf '%s' "$REPO"    | sed -e 's/[&|\\]/\\&/g')
   e_rel=$(printf '%s' "$KIT_REL"  | sed -e 's/[&|\\]/\\&/g')
   e_cfg=$(printf '%s' "$CFG"      | sed -e 's/[&|\\]/\\&/g')
-  sed -e "s|@@REPO@@|$e_repo|g" -e "s|@@KIT_REL@@|$e_rel|g" -e "s|@@CFG@@|$e_cfg|g" "$1" > "$2"
+  if [[ "$2" == *.md ]]; then   # markdown keeps its hard line breaks
+    sed -e "s|@@REPO@@|$e_repo|g" -e "s|@@KIT_REL@@|$e_rel|g" -e "s|@@CFG@@|$e_cfg|g" "$1" > "$2"
+  else                            # code: strip trailing whitespace so `git diff --check` gates stay green
+    sed -e "s|@@REPO@@|$e_repo|g" -e "s|@@KIT_REL@@|$e_rel|g" -e "s|@@CFG@@|$e_cfg|g" -e 's/[[:space:]]*$//' "$1" > "$2"
+  fi
   chmod --reference="$1" "$2"
 }
 write_skill() { # $1=dst
