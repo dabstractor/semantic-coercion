@@ -48,7 +48,8 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       status: in-flight(interactive session 2026-11-28)
 - [x] [B12] S Daily digest — autonomy/digest.sh + BRIEF step 12 (≤1 post/23h via the hourly run) ·
       done · moves: O9
-- [ ] [B13] S Rate governor (ROADMAP R14) — fleet-wide ≤ 20–25 req/min, 429 → 60 s pause; needed as lanes scale ·
+- [ ] [B13] M Rate governor (ROADMAP R14; + R-C5, R-C9, R-F7) — measure the real NIM free-tier ceiling, then fleet-wide cap + per-model
+      concurrent-children budget, 429 → 60 s pause; needed as lanes scale (8 children ran today) ·
       done when: a 30-request burst trips nothing · moves: R-cost
 - [ ] [B16] S Semantic-coercion research triage — 26 untracked research files from 2026-11-25: commit as WIP,
       write the P2 plan (what exists, what the PRD asks next) · done when: tree clean, plan in docs/ · moves: O2
@@ -69,6 +70,24 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       body repo-agnostic; BRIEF.md/GOVERNANCE.md/STATE.md templated from source, never hand-edited copies.
       (6) Relocation test: tmp dir + git init + no commits, dry-run install, then one commit + install, gate
       verifies; all with isolated state. (7) package_skill.sh renders skill/ and the test asserts byte identity.
+
+- [ ] [B21] S Auth expiry guard — auth.json OAuth token expires 2026-12-06 (R-F5): status.sh + metrics report days-to-expiry
+      per provider; alert at ≤7 days; models.conf order reflects it; calendar item to re-auth before Dec 6 · moves: L1, L2
+- [ ] [B22] M Split the hourly run by task weight (R-C1 + R-F10) — the fixed ledger/liveness work (BRIEF 1–3, 7–9, 12) runs on a
+      cheap model; implementation runs on the strong one; or a separate 10-min "liveness tick" hourly + work runs less often ·
+      done when: O10 per run drops ≥50% with L1–L4 unchanged · moves: O10, L4, O9
+- [ ] [B23] S Child deadlines + retry budget (R-C6, R-F6, R-A10) — per-child piRetry max delay ≤5 min, every brief carries a
+      time-box and "commit what passes", parent stall check at 10 min (zero output + idle → steer, then stop) · moves: O5, L4
+- [ ] [B24] S Per-run telemetry → O9/O10 (R-C7, R-C2) — aggregate requests/tokens from session files per run and per lane into
+      metrics_history; smoke runs excluded · done when: O9 and O10 are `automated` · moves: O9, O10, O6
+- [ ] [B25] S Both schedulers lost (R-F1) — add to ~/.pi/agent/AGENTS.md: any session start runs autonomy/revive/status.sh when the
+      kit exists and repairs if unhealthy; document the root-timer option · moves: L1, L3
+- [ ] [B26] S STOP check in boot.sh too (R-F8) — operator stop must precede the integrity gate · moves: O9
+- [ ] [B29] S Failure-reflection cards (R-A3) — each validator failure becomes a compact card (symptom → cause → fix) in STATE lessons;
+      cards are re-read by the next lane on the same item · moves: O3, O5
+- [ ] [B30] S Counter-metric column (R-A1) — every optimized metric in METRICS.md gets an independent outcome check; stop optimizing
+      when they diverge (L4 vs P2, O4 vs O3, coverage vs rework) · moves: O6, O3
+- [ ] [B31] S Smoke on a cheap model (R-C8) — SC_REVIVE_SMOKE uses a dedicated small-model line in models.conf, never the 550B · moves: O9, O10
 
 ## Later
 - [ ] [B14] S Backlog retrospective — every 10 runs: O7, O1, retire stale items, record lessons · moves: O1
