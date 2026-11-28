@@ -24,11 +24,13 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
 | auth_expiry_days | min days to expiry: 9.4 across 1 providers | 9.4 |
 
-## working_on — 20261128T120000 hourly recovery (updated 2026-11-28T17:12Z)
-- RECOVERED workflow fac0b3ba: B33 lane/lane-leases and B8 lane/task-queue completed; B34 lane/gates-small timed out after 20 min with one uncommitted `local` declaration fix.
-- CURRENT: salvage B33/B8 substantive commits onto fresh main-based integration lanes, remove whitespace, gate them. Original lane tests executed: B33 test_lane.sh PASS; B8 pytest 78 PASS. Original gates FAIL on superseded revive/* diffs + whitespace, not test failures.
-- BLOCKER TO TEST: lane.sh `in_hourly_run` may refuse merges because the pi-bolt parent cmdline contains the BRIEF text `sc-revive`; do not bypass the guard. Record the result plainly.
-- NEXT AFTER RECOVERY: B34 fresh integration + gate, then top open item B38 live-config invariance tests if budget remains.
+## working_on — 20261128T120000 hourly recovery handoff (finalized 2026-11-28T17:45Z)
+- LANDED IN LANES, NOT MAIN: B8 `lane/task-queue-integration` gate PASS (78 tests); B40 `lane/package-drift-fix` gate PASS (62 pytest + package/lane shell tests). B40 fixes nondeterministic timestamp drift and false `@@` placeholder failures; its two timestamp generations + `--check` executed successfully.
+- B33 `lane/lane-leases-integration`: test_lane.sh PASS; original gate failed only on pre-existing package drift, which B40 fixes. Re-gate after B40 merges.
+- ACTIVE AT HANDOFF: workflow c900a4a6-7aa1-451b-98ca-8a930d40f335. B34 child dd0e802d-af45-4f70-9464-ef2c8f05f5e3 owns `lane/gates-small-integration` (HEAD 94bf347, clean at 17:44); B38 child 9afb4898-0241-48c5-8b80-55cbc46c70cc owns `lane/b38-live-config-invariance` (uncommitted changes at 17:44). Investigate their status/output before any write; do not write either live lane.
+- MERGE BLOCKER: normal `bash autonomy/lane.sh merge task-queue-integration` was executed and REFUSED by `in_hourly_run` (parent cmdline contains sc-revive). Do not bypass with wrapper/unset tricks. An interactive parent must run gate+merge for B40, B8, then B33/B34/B38 as they go green; reconcile BACKLOG afterward.
+- MAIN VERIFIED: status.sh HEALTHY at 17:44Z; metrics recomputed at 17:44Z. Main package test remains red until B40 merges. This run used >70% budget (finalization began at 17:44Z).
+- NEXT: recover/complete c900a4a6; interactive merge B40 + B8; re-gate B33; then B34/B38. Original superseded lanes remain for audit and should be cleaned only after integrations land.
 
 ### Previous operator-session handoff (2026-11-28 ~11:35 EST; historical context)
 - RUNNING: fix-up wave 2, workflow fac0b3ba (nim-patcher, 15–20 min boxes): B34 lane/gates-small (baseline gate; `clean` after a
@@ -105,6 +107,8 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
   launching lanes (B21 was duplicated by the hourly run). Fixture values leak into handoffs — re-run commands, don't trust numbers.
 
 ## blockers
+- lane.sh refuses all merges from an hourly run via `in_hourly_run`; B8 and B40 are gated but cannot land until an interactive parent merges them. Main package drift therefore remains red this run.
+- B34/B38 children were still active at the mandatory 85% finalization boundary; their run IDs and dirty state are recorded above.
 - nim-* subagents pin `nvidia-nim/*` models; under systemd they resolve only if NVIDIA_NIM_API_KEY is in
   ~/.config/sc-revive/env (install.sh step 4 captures it when run from an interactive shell).
 - A fleet child (nim-critic, Mistral Large 4) stalled 18 min with zero output: alive, idle, no children — consistent
@@ -148,3 +152,5 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 2026-11-28T15:00Z began: twelfth run (10:00 EST) — B17b skill packaging v2: apply relocatable kit changes to revive/ (boot.sh KIT_REL, install.sh --dry-run + isolated smoke + kit_rel manifest), regenerate skill/, run relocation tests (dry-run + isolated smoke + fresh repo install); B21 auth_expiry_days (L5) metric: add compute_auth_expiry_days() to metrics.py, registry.yaml entry status=automated, update tests; B31 smoke on cheap model: models.conf adds nemotron-3-nano smoke probe, sc-revive.sh uses it exclusively for SC_REVIVE_SMOKE=1.
 2026-11-28T15:38Z ended: B17b + B21 + B31 completed — skill/ byte-identical to generation (package_skill.sh --check passes), relocation tests pass; L5 auth_expiry_days metric automated (reads auth.json expiry, 9.4 days across 1 provider); B31 smoke probe uses nemotron-3-nano; 62 tests pass; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 gap_max=73.0 budget_util=0.19 progress_ratio=0.33 auth_expiry=9.4
 20261128T120000 began: recover fix-up workflow fac0b3ba; B33/B8 children completed and their tests pass, B34 timed out; salvage substantive work onto main-based lanes, gate/merge if permitted, recompute metrics, verify liveness.
+20261128T120000 ended: recovered B33/B8 into clean integration lanes; B8 gate PASS (78 tests); new B40 package-drift fix gate PASS (62 tests + deterministic check); B34/B38 children active at handoff; merge refused inside hourly run; status HEALTHY; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.28
+20261128T130000 began: recover killed workflow c900a4a6; B38 child completed and committed 774a68c, B34 child failed at parental kill but committed 94bf347; review/gate both plus B33, preserve validated lanes for interactive merge, then implement highest-value open item; verify metrics and liveness.

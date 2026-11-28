@@ -10,7 +10,7 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 - [ ] [B39] S Context-guard TUI banner — pi extension (~/.pi/agent/extensions/context-guard.ts): on assistant turn end read
       message.usage.totalTokens; ≥75% of CONTEXT_LIMIT (400K) → visible WARN banner each turn, ≥100% → HARD banner + one-line
       instruction to write the handoff and end · done when: banner shows in a real session at ≥300K · moves: O3, O8
-- [ ] [B38] S Live-config invariance (incident 2026-11-28 10:00–11:13 EST) — a relocation test/install run from inside a lane
+- [ ] [B38] S Live-config invariance — status: in-flight(lane/b38-live-config-invariance; tests only) · incident 2026-11-28 10:00–11:13 EST: a relocation test/install run from inside a lane
       overwrote live units, cron, gate and manifest with lane paths; the 11:00 run executed the lane's runner; the 10:00 run
       edited its own runner mid-execution (exit 2, no ledger). Add: install.sh refuses to run from a worktree whose path is
       not the main checkout unless --dry-run/NO_SYSTEMD; tests md5-compare ~/.config/sc-revive/*, the two units and
@@ -34,7 +34,7 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       status: done — merged; ROSTER.md (5 full/3 partial/2 none) + TOOLS.md (10 gaps) — COMMITTED, ready for parent merge
 - [ ] [B5] M Legacy MDD audit — `docs/MDD-LEGACY-AUDIT.md`: reusable assets in ~/projects/mdd (task queue,
       reconcile, cycle semantics, specs), what broke and why, migration plan into this kit · done when: each
-      asset marked keep/port/drop with evidence · moves: O3 · status: done — autonomy/docs/MDD-LEGACY-AUDIT.md (4 keep/7 port/9 drop) — NO WORK YET
+      asset marked keep/port/drop with evidence · moves: O3 · status: open — autonomy/docs/MDD-LEGACY-AUDIT.md (4 keep/7 port/9 drop) exists; B8 audit dependency satisfied
 - [ ] [B6] S GOVERNANCE.md review — 47 rules written by an unattended run: contradictions with AGENTS.md,
       unmeasurable rules, missing doctrine (never-idle, metrics-first, research swarm, work-tree lanes) ·
       done when: exact edits proposed as a patch · moves: O4, O5 · status: blocked(proposed — autonomy/docs/GOVERNANCE.proposed.patch; operator approval required per G46; strip trailing whitespace to pass gate) — COMMITTED, ready for parent merge
@@ -45,7 +45,7 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 - [ ] [B8] M Task-queue model — in-progress(lane/task-queue e3df50e): queue.py lifecycle+metrics done, 15/16 tests green, QUEUE-INTEGRATION.md pending · — port the legacy MDD task queue into this kit: backlog items become tasks with
       acceptance criteria + target metric delta; reconcile orphans; progress enforcement already exists ·
       done when: BRIEF step "pick one objective" reads the queue; stale leases recovered after a crash · moves: O1 ·
-      status: blocked(until lane/mdd-audit lands its detailed queue design — do not start from the legacy code)
+      status: in-flight(lane/task-queue-integration; 78 tests + gate PASS; merge refused inside hourly run)
 - [ ] [B9] S Never-idle loop — REOPENED 2026-11-28: measured 8/9 unattended runs used <30% of budget (median 6.5 min); BRIEF step 11
       is now an explicit work loop with a 70% budget floor; done when L4 ≥0.7 on 3 consecutive unattended runs · originally landed in BRIEF.md step 11 + ~/.pi/agent/AGENTS.md doctrine (2026-11-28T08:40Z);
       done when L4 shows ≥3 consecutive runs with budget_utilization ≥ 0.3 (collector pending, B2) · moves: L4
@@ -89,10 +89,10 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       Large 4 (nim-coder/nim-critic); run one bounded 10-min implementation fixture on nim-coder (Mistral) vs nim-coder with
       model override step-5-preview and nemotron-3-ultra; measure R-task_implementation + elapsed; reassign nim-coder's model
       on evidence · moves: R-task_implementation, O5, O3
-- [ ] [B33] M Lane leases (R-I2) — in-flight(lane/lane-leases, checkpoint d4a5084): per-worktree hooksPath + fail-open owner required; NOT merged · — lane.sh new writes .lease (owner run id, ts); pre-commit hook in the lane refuses commits from
+- [ ] [B33] M Lane leases (R-I2) — in-flight(lane/lane-leases-integration): tests PASS; gate blocked by pre-existing skill drift; merge refused inside hourly run · — lane.sh new writes .lease (owner run id, ts); pre-commit hook in the lane refuses commits from
       non-owner sessions while the lease is fresh; merge refuses while leased · done when: a non-owner commit in a leased lane
       fails without changing HEAD · moves: O3, O8
-- [ ] [B34] S Baseline-aware gate (R-I6) — in-flight(lane/gates-small): its own lane test fails 2 checks (clean after a baseline run leaves branch+worktree); fix before merge · — lane.sh gate runs tests on main and on the lane; fails only on NEW failures · moves: O3
+- [ ] [B34] S Baseline-aware gate (R-I6) — in-flight(lane/gates-small-integration): salvaged on main; fix-up child owns lane; original lane timed out · — lane.sh gate runs tests on main and on the lane; fails only on NEW failures · moves: O3
 - [x] [B35] S Substantive progress + commit discipline (R-I4) — DONE 2026-11-28T16:25Z: P2s=0.73, P3 live (median 2 files; 15% >400 lines) — P2 counts only commits touching non-ledger files; P3 collector
       flags >400-line and >50-file commits; BRIEF bans `git add -A` (done) · moves: P2, P3, O3
 - [ ] [B37] S Review reproduction rule (R-I10) — a CRITICAL/HIGH finding must include the command that reproduces it; un-reproduced

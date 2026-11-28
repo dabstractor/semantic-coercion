@@ -34,6 +34,7 @@ metrics-collection · packaging · comms.
 | O8 unattended_days | how long without needing a human correction? | consecutive days with 0 operator redirections | STATE blockers / run log | collector | growing | defined |
 | O9 human_corrections_per_day | how often does the operator have to steer? | operator messages that redirect work / day | run log (manual entry) | collector | → 0 | defined |
 | O10 cost_per_commit | what does a landed change cost? | provider requests (and tokens where logged) per `revive(` commit | session files | collector | trend down | idea |
+| O11 gated_to_merge_latency | how long does validated work wait to land? | median first-main-merge timestamp − first gate-pass timestamp per lane | BACKLOG gate evidence + git log | collector pending; start with B8/B40 timestamps | ≤ 1 run | defined |
 
 ## Per-role quality gates (swarm members; evidence from validator runs and review triage)
 | id | question | formula | target | status |
