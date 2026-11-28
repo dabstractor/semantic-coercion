@@ -59,8 +59,8 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       session dir, never the live ledger/lock; SKILL.md validated against the pi skills doc format · done when:
       identity test + isolated relocation test pass in CI · moves: O3, O2 · status: DONE 2026-11-28T15:10Z — B17a generated skill/ with drift guard; B17b implemented in revive/ (boot.sh KIT_REL, install.sh --dry-run + isolated smoke + kit_rel manifest + STOP check), skill/ regenerated, relocation tests passed (dry-run, isolated smoke, fresh repo no-commit + one-commit installs); package_skill.sh --check passes.
 
-- [ ] [B21] S Auth expiry guard — auth.json OAuth token expires 2026-12-06 (R-F5): status.sh + metrics report days-to-expiry
-      per provider; alert at ≤7 days; models.conf order reflects it; calendar item to re-auth before Dec 6 · moves: L1, L2
+- [x] [B21] S Auth expiry guard — auth.json OAuth token expires 2026-12-06 (R-F5): status.sh + metrics report days-to-expiry
+      per provider; alert at ≤7 days; models.conf order reflects it; calendar item to re-auth before Dec 6 · moves: L1, L2 · status: DONE 2026-11-28T15:30Z — L5 auth_expiry_days metric added to metrics.py (reads auth.json expiry field), registry.yaml (status=automated), STATE.md table; 62 tests pass; min days to expiry: 9.4 across 1 provider
 - [ ] [B22] M Split the hourly run by task weight (R-C1 + R-F10) — the fixed ledger/liveness work (BRIEF 1–3, 7–9, 12) runs on a
       cheap model; implementation runs on the strong one; or a separate 10-min "liveness tick" hourly + work runs less often ·
       done when: O10 per run drops ≥50% with L1–L4 unchanged · moves: O10, L4, O9

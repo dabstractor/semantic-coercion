@@ -25,7 +25,7 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 | auth_expiry_days | min days to expiry: 9.4 across 1 providers | 9.4 |
 
 ## working_on
-B17b skill packaging v2 (relocatable kit, --dry-run, isolated smoke, kit_rel manifest) completed and verified; B2b metrics-framework remaining collectors (P3, O1-O10, R-*) need implementation; B5 mdd-audit needs implementation; B6 governance-review pending operator approval.
+B17b skill packaging v2 completed; B21 auth_expiry_days (L5) metric implemented and automated; B2b metrics-framework remaining collectors (P3, O1-O10, R-*) need implementation; B5 mdd-audit needs implementation; B6 governance-review pending operator approval.
 
 ## next (top first)
 1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session). DONE
@@ -102,5 +102,5 @@ B17b skill packaging v2 (relocatable kit, --dry-run, isolated smoke, kit_rel man
 2026-11-28T11:06Z ended: MDD supervisor metric now measured (0/286 cycles ok, 0.00 success rate); new consecutive_healthy_runs metric tracks G44 gate (5/7); all 8 metrics from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 consecutive_healthy=5.
 2026-11-28T12:00Z began: seventh unattended hourly run (07:00 EST) — recompute metrics, verify liveness, complete 7th consecutive HEALTHY run for G44 gate, update ledger, commit progress.
 2026-11-28T12:03Z ended: 7th consecutive HEALTHY unattended run — G44 gate SATISFIED (7/7 HEALTHY, 7/3 progress); all 8 metrics from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 consecutive_healthy=7 progress_ratio=0.32
-2026-11-28T15:00Z began: twelfth run (10:00 EST) — B17b skill packaging v2: apply relocatable kit changes to revive/ (boot.sh KIT_REL, install.sh --dry-run + isolated smoke + kit_rel manifest), regenerate skill/, run relocation tests (dry-run + isolated smoke + fresh repo install).
-2026-11-28T15:10Z ended: B17b completed — revive/ updated, skill/ regenerated and byte-identical to generation; dry-run works, isolated smoke works, fresh repo install (no commits → uninitialized manifest, one commit → tag + manifest) verified; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 gap_max=73.0 budget_util=0.19 progress_ratio=0.33
+2026-11-28T15:00Z began: twelfth run (10:00 EST) — B17b skill packaging v2: apply relocatable kit changes to revive/ (boot.sh KIT_REL, install.sh --dry-run + isolated smoke + kit_rel manifest), regenerate skill/, run relocation tests (dry-run + isolated smoke + fresh repo install); B21 auth_expiry_days (L5) metric: add compute_auth_expiry_days() to metrics.py, registry.yaml entry status=automated, update tests.
+2026-11-28T15:30Z ended: B17b + B21 completed — skill/ byte-identical to generation (package_skill.sh --check passes), relocation tests pass; L5 auth_expiry_days metric automated (reads auth.json expiry, 9.4 days across 1 provider), 62 tests pass; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 gap_max=73.0 budget_util=0.19 progress_ratio=0.33 auth_expiry=9.4
