@@ -131,8 +131,16 @@ RUNS=$(( $(hb_get total_runs) + 1 ))
 # ── Candidate chain: least-environment-dependent provider first ──────────────
 RESULT=failed; RC=1; ELAPSED=0; USED=none; TRIED=""
 DEADLINE=$(( $(now) + BUDGET_MIN * 60 ))      # ONE wall-clock budget shared by every candidate
+SMOKE_DONE=0
 while IFS='|' read -r BIN PROVIDER MODEL NOTE; do
   case "$BIN" in ''|'#'*) continue;; esac
+  # B31: SMOKE uses dedicated first line (small model); non-SMOKE skips it
+  if [ "$SMOKE" = 1 ]; then
+    [ "$SMOKE_DONE" = 1 ] && break
+    SMOKE_DONE=1
+  else
+    [ "$NOTE" = "smoke probe, fast+cheap, SC_REVIVE_SMOKE only" ] && continue
+  fi
   command -v "$BIN" >/dev/null 2>&1 || { log "skip $BIN (binary missing)"; continue; }
   LEFT=$(( DEADLINE - $(now) ))
   [ "$LEFT" -ge 60 ] || { log "no budget left for another candidate"; break; }
