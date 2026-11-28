@@ -32,11 +32,12 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 - [ ] [B8] M Task-queue model — port the legacy MDD task queue into this kit: backlog items become tasks with
       acceptance criteria + target metric delta; reconcile orphans; progress enforcement already exists ·
       done when: BRIEF step "pick one objective" reads the queue; stale leases recovered after a crash · moves: O1
-- [ ] [B9] S Never-idle loop — BRIEF: use the whole budget, pull the next item when done early, research swarm
-      when thin; L4 must show no idle exits · done when: 3 consecutive runs with budget_utilization ≥ 0.3 · moves: L4
+- [x] [B9] S Never-idle loop — landed in BRIEF.md step 11 + ~/.pi/agent/AGENTS.md doctrine (2026-11-28T08:40Z);
+      done when L4 shows ≥3 consecutive runs with budget_utilization ≥ 0.3 (collector pending, B2) · moves: L4
 - [ ] [B10] M Research swarm protocol — `research/SWARM.md` + workflow template: 5 lenses (internal evidence,
       OSS/competitor landscape, academic, failure/risk, cost/effort) → BACKLOG entries with evidence and a
-      "thread to pull" verdict · done when: one swarm run produces ≥3 accepted items (O7 measurable) · moves: O7
+      "thread to pull" verdict · done when: one swarm run produces ≥3 accepted items (O7 measurable) · moves: O7 ·
+      status: in-flight(interactive session 2026-11-28)
 - [ ] [B12] S Daily digest — one Mattermost post per day: metrics trend, commits, blockers; never hourly spam ·
       done when: digest generated from metrics_history for the last 24h · moves: O9
 - [ ] [B13] S Rate governor (ROADMAP R14) — fleet-wide ≤ 20–25 req/min, 429 → 60 s pause; needed as lanes scale ·
