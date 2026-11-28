@@ -51,6 +51,13 @@ B3 lane gate passed — worktree-helper ready for merge; B4 roster-tools + B6 go
   independently of the runtime environment.
 - Relocation-safe skill installer works: `mkdir /tmp/test && cd /tmp/test && git init && cp -r skill . && ./skill/install.sh` → HEALTHY status, timer enabled, cron line installed, manifest from revive-stable tag. Evidence: 2026-11-28T09:00Z test run.
 
+## lessons (operator-session additions)
+- 2026-11-28 ~08:40Z: nim-coder (Mistral Large 4 1T) produced ZERO files in 4 of 5 implementation/critic runs today (30-min timeouts,
+  zero-output stall) while nim-patcher (Laguna), nim-planner (Step 5), nim-research (Kimi), nim-review (Ultra) all delivered.
+  Interim routing: implementation lanes use nim-patcher for bounded edits or nim-coder with model override
+  nvidia-nim/stepfun-ai/step-5-preview (B32 experiment) until the fixture eval (ROADMAP R1/R2) settles it. Steers queued
+  mid-run were never consumed (children ended first) — steer early or not at all.
+
 ## blockers
 - nim-* subagents pin `nvidia-nim/*` models; under systemd they resolve only if NVIDIA_NIM_API_KEY is in
   ~/.config/sc-revive/env (install.sh step 4 captures it when run from an interactive shell).
