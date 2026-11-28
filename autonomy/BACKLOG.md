@@ -82,10 +82,10 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       real O10=25.02 requests/commit over 15 measured runs at 2026-11-28T22:15Z; awaiting interactive merge)
 - [ ] [B42] S Explicit operator-correction events → O9 — add a structured correction-event source distinct from STOP-path tests,
       then automate corrections/day without inferring intent from process exits · done when: real and test STOP fixtures remain excluded,
-      explicit corrections produce a measured rate · moves: O9, O6 · status: open — split from B24 after O9 stayed honestly unmeasured
-- [ ] [B43] S Automate L6 ledger finalization rate — parse compact hourly began/ended IDs, expose the collector and registry/status output,
+      explicit corrections produce a measured rate · moves: O9, O6 · status: in-flight(lane/operator-corrections; commit a840039, 71 tests + full gate PASS 2026-11-28T23:30Z; real O9=0.0 since source initialization; awaiting interactive merge)
+- [ ] [B43] S Automate L6 ledger finalization rate — parse compact hourly began/ended IDs, expose the collector, registry, and STATE-table output,
       and cover unmatched, duplicate, legacy, and empty-log fixtures · done when: collector tests pass and live L6 is computed from STATE.md ·
-      moves: L6, O6, L4 · status: in-flight(lane/ledger-finalization; parent implementation 20261128T170000)
+      moves: L6, O6, L4 · status: in-flight(lane/ledger-finalization; commit b3c14d4, 68 tests + full gate PASS 2026-11-28T23:12Z; live L6 collector executed; awaiting interactive merge)
 - [ ] [B41] S L4 latest-run ordering — compute_budget_utilization sorts by timestamp but reads the unsorted list,
       so ledger order can make `latest` stale · done when: oldest-first and timestamp-tie fixtures pass and live L4 latest
       matches the newest non-smoke run · moves: L4, O6 · status: in-flight(lane/budget-latest-ordering; commit 701f7ef,

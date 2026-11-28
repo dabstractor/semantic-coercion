@@ -10,21 +10,29 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T21:24Z |
+| metric | definition / source | 2026-11-28T23:36Z |
 |---|---|---|
-| revival_coverage_24h | 11h ok / 15h with attempts | 0.73 |
-| revival_fail_streak | heartbeat: 4 | 4 |
+| revival_coverage_24h | 11h ok / 17h with attempts | 0.65 |
+| revival_fail_streak | heartbeat: 6 | 6 |
 | gap_max_24h | max gap: 103.0 min between 30 intervals | 102.98 |
-| budget_utilization | latest: 0.149, mean: 0.405 across 15 runs | {'latest': 0.149, 'mean': 0.405} |
-| hours_since_progress | last: revive(20261128T160000): start B24 run telemetry lane at 2026-11-28T21:21:07+00:00 | ~0 |
-| runs_with_progress_ratio_7d | 14/40 runs had progress | 0.35 |
+| budget_utilization | latest: 0.149, mean: 0.475 across 17 runs | {'latest': 0.149, 'mean': 0.475} |
+| hours_since_progress | last: revive(20261128T170000): validate B24 telemetry recovery at 2026-11-28T22:25:47+00:00 | ~1 |
+| runs_with_progress_ratio_7d | 16/42 runs had progress | 0.38 |
 | goal_metrics_defined | parsed from STATE.md table (11 rows) | 1/11 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | 0/181 cycles ok in 24h (fail streak: 181) | 0.00 |
-| alert_path_healthy | webhook file configured, last alert 35 min ago | healthy |
+| mdd_supervisor_cycle_success_24h | 0/155 cycles ok in 24h (fail streak: 155) | 0.00 |
+| alert_path_healthy | webhook file configured, last alert 46 min ago | healthy |
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
-| auth_expiry_days | min days to expiry: 9.2 across 1 providers | 9.2 |
+| auth_expiry_days | min days to expiry: 9.1 across 1 providers | 9.1 |
 
-## working_on — 20261128T170000 B24 abnormal-run recovery (checkpoint 2026-11-28T22:09Z)
+## working_on — 20261128T180000 B43 + B42 validated in lanes (finalization)
+- STARTUP/RECOVERY: 20261128T170000 had no `ended` line and runs.jsonl recorded rc=124 after 3000 s; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active.
+- B43 COMPLETE IN LANE: `lane/ledger-finalization` commit b3c14d4 is clean; full gate PASS with 68 tests. L6 executed against current main STATE.md after this run's `ended` line: 4/7=0.571, with three pending compact hourly runs (the ended-line metric records the pre-finalization 0.429). Awaiting interactive merge.
+- B42 COMPLETE IN LANE: `lane/operator-corrections` commit a840039 is clean; full gate PASS with 71 tests; package drift check PASS. CLI init/log/measure executed in an isolated fixture, then the real source was initialized. Live O9=0.0 with zero fabricated corrections; observation window is explicitly short. Awaiting interactive merge.
+- NEW CANDIDATE O12 validated_lane_merge_queue: one-off BACKLOG + lane.sh audit measured 9 clean validated unmerged lanes at 23:31Z; definition and automation path are in METRICS.md.
+- INTEGRATION WARNING: B24, B43, and B42 overlap in metrics.py, registry/table tests, and generated skill files. Interactive merge must retain B24 O10 telemetry plus B42 explicit O9 events and B43 L6, then fix combined table/registry counts and re-gate; these independent green gates do not prove the combined stack green.
+- MAIN VERIFIED: existing 11 STATE metrics recomputed with metrics.py; no autonomy/revive/* source edited, so no install/tag refresh is required. Hourly merge prohibition remains in force.
+
+### Previous handoff — 20261128T170000 B24 abnormal-run recovery (checkpoint 2026-11-28T22:09Z)
 - STARTUP/RECOVERY: 20261128T160000 had no ended line and runs.jsonl records rc=124 after 3000 s; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active.
 - B24 RECOVERED AND GATED: failed child b0ffa5f7 had committed 117053f before disappearing. Parent executed 69 focused tests, real O9/O10 collectors, and the full 94-test gate: PASS. O10=25.02 requests/commit over 15 measured runs; O9 remains unmeasured because STOP-path tests are not correction events. B42 now owns the missing explicit event source.
 - CURRENT IMPLEMENTATION: B43 `lane/ledger-finalization`, parent-owned, automates L6 from hourly began/ended IDs with regression fixtures and live measurement.
@@ -77,13 +85,15 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 - CONCURRENCY CAP in practice: ≤5 children; models that finish: nim-patcher, nim-planner, nim-research, nim-review,
   nim-coder(Step 5). Mistral: retired. Steer early or not at all. Mark BACKLOG in-flight BEFORE launching lanes.
 ## next (top first)
-1. Complete and gate B43 L6 ledger-finalization automation, then select the next open non-in-flight metric item.
-2. INTERACTIVE MERGE: validation-stack first (B40 fixes the baseline package failure), then budget-latest-ordering, child-deadlines (re-gate), b2b-gated-latency, b37-review-reproduction, and b16-research-triage; reconcile BACKLOG.
+1. INTERACTIVE MERGE: validation-stack first (B40 fixes the baseline package failure), then budget-latest-ordering and run-telemetry; integrate ledger-finalization + operator-corrections together, resolve their O9/L6/table/generated-skill overlaps, and re-gate the combined stack.
+2. INTERACTIVE MERGE: child-deadlines (re-gate), b2b-gated-latency, b37-review-reproduction, and b16-research-triage; reconcile BACKLOG and drive O12 from 9 toward 0.
 3. Apply B23's proposed BRIEF patch only on main after its lane lands, regenerate package, then execute required revival validation + committed install.
-4. Continue B2b collectors and B42 explicit correction events; keep O9/O11 unmeasured until sound source data exists.
+4. Continue B2b collectors; automate O12 from lane metadata and keep O11 unmeasured until sound merge timestamps exist.
 5. P2 SC-1 from docs/SEMANTIC-COERCION-PLAN.md; B6 remains blocked on operator approval per G46.
 
 ## lessons (evidence-backed)
+- 2026-11-28T23:31Z: independent green lanes are not a green integration. B42 and B43 each passed on main, while both change registry/table counts and generated metrics; B24 also owns the old O9 stub. The interactive merge must combine them deliberately and re-gate. O12 now counts the validated queue (9 lanes) so gated-but-unmerged work is visible as a bottleneck.
+- 2026-11-28T23:29Z: O9 became measurable only after adding an explicit `source_initialized` marker and `operator_correction` events. The first real value is 0.0 since 23:29:50Z; STOP and run-exit records remain excluded. A one-minute denominator floor makes immediate fixture rates large but honest about the 0.001-day observation window.
 - 2026-11-28T21:44Z: sorting one list and indexing another made L4 `latest` depend on ledger order. Existing newest-first fixtures hid it; oldest-first regression data reproduced stale 0.149 and the lane fix measured 1.0. Also, a lane with green focused tests is not gate-green when the inherited package test remains red.
 - 2026-11-28T20:47Z: a latency metric with only pending samples must stay `unmeasured`, not zero. O11 reports pending wait separately and counts only the first `merge(lane/<id>)` at/after timestamped gate evidence; five fixtures cover deduplication, pending, mixed, early-merge, and missing-timestamp cases.
 - Provider keys sourced from shell env (NVIDIA_NIM_API_KEY, OPENROUTER_API_KEY) do not exist under
@@ -117,6 +127,7 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
   launching lanes (B21 was duplicated by the hourly run). Fixture values leak into handoffs — re-run commands, don't trust numbers.
 
 ## blockers
+- Nine clean validated lanes now await interactive merge, including B43 and B42. Hourly `lane.sh merge` remains prohibited. B24+B43+B42 have known metric/registry/generated-file overlaps; do not merge them mechanically without the combined re-gate described in `next`.
 - lane.sh refuses all merges from an hourly run via `in_hourly_run`; B8 and B40 are gated but cannot land until an interactive parent merges them. Main package drift therefore remains red this run.
 - Four clean gated lane groups await interactive merge: validation-stack, b2b-gated-latency, b37-review-reproduction, b16-research-triage. No live child owns them. Main's standalone package test remains red on the inherited `@@` placeholder issue until B40 lands.
 - nim-* subagents pin `nvidia-nim/*` models; under systemd they resolve only if NVIDIA_NIM_API_KEY is in
@@ -170,3 +181,5 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 20261128T150000 ended: O11 collector committed and gate PASS (67 tests; real median unmeasured, one gated lane pending 92.9 min); B37 and B16 lanes gate PASS; B5 audit closed with 15/15 legacy tests and 20 evidenced verdicts; status HEALTHY; metrics: coverage=0.79 fail_streak=3 progress_ratio=0.33
 20261128T160000 began: recover clean ledger state, verify liveness, implement B23 child deadlines/retry bounds in a dedicated lane, validate and gate it, then continue open work through at least 70% budget.
 20261128T170000 began: recover the rc=124 finalization timeout and failed B24 child; review/test/commit its existing telemetry lane, automate the next highest-value metric if time permits, recompute all metrics, verify liveness, and externalize before the wrapper deadline.
+20261128T180000 began: recover B43 ledger-finalization, execute its tests and gate, continue the highest-value open metric work, recompute all metrics, verify liveness, and externalize before the wrapper deadline.
+20261128T180000 ended: recovered B43 (68-test gate PASS) and completed B42 explicit O9 events (71-test gate PASS + real source initialized); added O12 merge-queue metric; status HEALTHY; metrics: L6=0.429 O9=0.0 O12=9
