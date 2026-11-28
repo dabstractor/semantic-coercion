@@ -98,7 +98,11 @@ selfheal() {
   fi
   local line; line="$(cron_line)"
   if command -v crontab >/dev/null 2>&1; then
-    crontab -l 2>/dev/null | grep -Fqx -- "$line" || { log "cron line missing: restoring"; (crontab -l 2>/dev/null; echo "$line") | crontab - 2>/dev/null || log "FAILED to restore cron line"; }
+    if ! crontab -l 2>/dev/null | grep -Fqx -- "$line"; then
+      # Replace ANY stale/variant sc-revive line with the canonical one: this can never append duplicates.
+      log "cron line missing or stale: restoring one canonical line"
+      crontab -l 2>/dev/null | grep -v -F 'sc-revive.sh cron' | { cat; echo "$line"; } | crontab - 2>/dev/null || log "FAILED to restore cron line"
+    fi
   fi
 }
 selfheal

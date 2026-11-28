@@ -28,6 +28,7 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 2. Verify the first three unattended runs (01:00, 02:00, 03:00) in `runs.jsonl` + `git log`; record here.
 3. GOVERNANCE.md: the rules — operator goal intake → metric design (source + target) → iterate → new
    metrics → package skill. Derive from AGENTS.md doctrine, COMMS-PROTOCOL.md, BRIEF.md, lessons below.
+   (metrics.py landed in run 20261128T002446 — item 4 is done; fix its alert_path bug first, see blockers.)
 4. `autonomy/metrics.py`: compute every table metric from real data; wire into status.sh; ban hand-entered numbers.
 5. Keep the README failure matrix current; close every review finding with evidence.
 6. Operator decision pending: legacy mdd supervisor (alive, failing every 5 min) — stop it or fix its provider.
@@ -45,6 +46,13 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 ## blockers
 - nim-* subagents pin `nvidia-nim/*` models; under systemd they resolve only if NVIDIA_NIM_API_KEY is in
   ~/.config/sc-revive/env (install.sh step 4 captures it when run from an interactive shell).
+- autonomy/metrics.py `alert_path_healthy` reports `unconfigured` falsely: MATTERMOST_WEBHOOK_URL is a URL (same
+  value as ~/nim-watch/webhook), but the check calls os.path.exists() on it. Fix: treat http(s):// values as configured;
+  add a unit test with a URL and with a file path. (Observed by interactive session 2026-11-28T05:36Z.)
+- A fleet child (nim-critic, Mistral Large 4) stalled 18 min with zero output: alive, idle, no children — consistent
+  with piRetry exponential backoff (x2 up to 1h) on a failing provider call. Stopped by the parent 05:37Z and re-seated
+  on nim-review. Lesson: children need a deadline; quiet + zero bytes + no CPU for >10 min = investigate, then act.
+- Legacy MDD supervisor still failing every 5 min (operator decision pending: fix provider or stop).
 
 ## run log (append one began/ended pair per run; never edit older lines)
 2026-11-28T05:30Z began: interactive session — root-caused 616-cycle MDD failure; built revive kit v1 (ledger created).
