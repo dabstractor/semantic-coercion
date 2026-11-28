@@ -225,7 +225,7 @@ def compute_mdd_supervisor_cycle_success_24h() -> Tuple[str, str]:
                             continue
                     except (ValueError, AttributeError):
                         continue
-                    
+
                     if 'finished' in line and 'rc=' in line:
                         total_cycles += 1
                         if 'rc=0' in line:
@@ -248,14 +248,14 @@ def compute_consecutive_healthy_runs() -> Tuple[str, str]:
 
     # Sort by timestamp descending
     runs_sorted = sorted(runs, key=lambda r: parse_ts(r.get('ts', '')) or datetime.min, reverse=True)
-    
+
     consecutive = 0
     for run in runs_sorted:
         if run.get('result') == 'ok' and run.get('smoke') != 1:
             consecutive += 1
         else:
             break
-    
+
     return str(consecutive), f"runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: {consecutive}"
 
 
@@ -263,7 +263,7 @@ def compute_alert_path_healthy() -> Tuple[str, str]:
     """Alert delivery path healthy - webhook configured (URL or file) and delivering."""
     import os
     hook = os.environ.get('MATTERMOST_WEBHOOK_URL') or os.path.expanduser('~/nim-watch/webhook')
-    
+
     if not hook:
         return "unconfigured", "MATTERMOST_WEBHOOK_URL and ~/nim-watch/webhook both unset"
 
