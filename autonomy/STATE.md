@@ -10,19 +10,19 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T13:07Z |
+| metric | definition / source | 2026-11-28T14:02Z |
 |---|---|---|
-| revival_coverage_24h | 8h ok / 8h with attempts | 1.0 |
+| revival_coverage_24h | 9h ok / 9h with attempts | 1.0 |
 | revival_fail_streak | heartbeat: 0 | 0 |
-| hours_since_progress | last: revive(20261128T0855Z): research swarm protocol (B10 in-flight), daily digest (B12), BRIEF step 12 at 2026-11-28T12:40:47+00:00 | ~0 |
-| runs_with_progress_ratio_7d | 8/26 runs had progress | 0.31 |
+| hours_since_progress | last: revive(20261128T130000): B3 gate passed, B4/B6 ready for merge at 2026-11-28T13:09:31+00:00 | ~0 |
+| runs_with_progress_ratio_7d | 9/28 runs had progress | 0.32 |
 | goal_metrics_defined | parsed from STATE.md table (8 rows) | 1/8 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | 0/280 cycles ok in 24h (fail streak: 280) | 0.00 |
+| mdd_supervisor_cycle_success_24h | 0/269 cycles ok in 24h (fail streak: 269) | 0.00 |
 | alert_path_healthy | webhook file configured, no alert in 24h | configured_no_recent |
-| consecutive_healthy_runs | runs.jsonl (timer only) — target: >=7 consecutive HEALTHY (G44 gate), current: 0 (broken by manual runs) | 0 |
+| consecutive_healthy_runs | runs.jsonl (timer only) — target: >=7 consecutive HEALTHY (G44 gate), current: 7 | 7 |
 
 ## working_on
-B3 lane gate passed — worktree-helper ready for merge; B4 roster-tools + B6 governance-review ready for merge; B2 metrics-framework + B5 mdd-audit need implementation in their lanes.
+B18 stale metrics tests + gate baseline completed (28/28 tests pass); B2 metrics-framework + B5 mdd-audit need implementation in their lanes; B3/B4/B6 lanes ready for parent merge.
 
 ## next (top first)
 1. Revive kit v1 installed, smoke-tested under systemd, adversarially reviewed, committed (interactive session). DONE
@@ -69,6 +69,8 @@ B3 lane gate passed — worktree-helper ready for merge; B4 roster-tools + B6 go
 ## run log (append one began/ended pair per run; never edit older lines)
 2026-11-28T13:00Z began: eighth unattended hourly run (08:00 EST) — B3 lane gate passed (worktree-helper), B4/B6 ready for merge, update STATE/BACKLOG, recompute metrics, begin B2 metrics-framework implementation in lane.
 2026-11-28T13:15Z ended: B3 gate passed (lane.sh + test_lane.sh committed, gate ok), B4 roster-tools + B6 governance-review committed and ready for merge, STATE/BACKLOG updated, metrics recomputed (coverage=1.0, fail_streak=0, progress_ratio=0.31); B2 metrics-framework + B5 mdd-audit still need implementation; metrics: coverage=1.0 fail_streak=0 progress_ratio=0.31
+2026-11-28T14:02Z began: ninth unattended hourly run (09:00 EST) — B18 stale metrics tests + gate baseline (28/28 tests pass), recompute metrics, verify liveness, update ledger.
+2026-11-28T14:05Z ended: B18 done (tests aligned to current semantics, gate baseline established), STATE/BACKLOG updated, all 8 metrics from real data; status.sh HEALTHY; metrics: coverage=1.0 fail_streak=0 consecutive_healthy=7 progress_ratio=0.32
 2026-11-28T05:30Z began: interactive session — root-caused 616-cycle MDD failure; built revive kit v1 (ledger created).
 2026-11-28T05:27Z ended: kit installed 05:14Z (timer next fire 06:00Z = 01:00 EST; cron line installed; keys captured).
   Verified by execution: smoke under systemd rc=0; STOP honored; overlap skipped; bogus provider skipped in 0s; bare cron env ok;

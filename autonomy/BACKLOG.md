@@ -7,10 +7,10 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 `- [ ] [ID] size Title — what · done when: … · moves: METRICS ids · status: open|in-flight(<lane>)|blocked(<why>)`
 
 ## Now (this wave — in flight)
-- [ ] [B18] S Stale metrics tests + gate baseline — 3 tests in autonomy/tests/test_metrics.py fail on main after
+- [x] [B18] S Stale metrics tests + gate baseline — 3 tests in autonomy/tests/test_metrics.py fail on main after
       7c1831a (detail text, 0.67 vs unmeasured, table line count); align tests to current semantics or retire the
       legacy-MDD metric (supervisor stopped 2026-11-28); make lane.sh gate fail only on NEW failures vs main ·
-      done when: pytest green on main and a lane that changes no tests cannot fail on pre-existing ones · moves: O3, O6
+      done when: pytest green on main and a lane that changes no tests cannot fail on pre-existing ones · moves: O3, O6 · done 2026-11-28T14:05Z
 - [x] [B19] S BRIEF lane etiquette — never write in a lane a live child owns; main commits limited to ledger files;
       use lane.sh new/gate/merge · done 2026-11-28T08:30Z
 - [x] [B20] S lane.sh clean path bug — lanes live in <parent>/sc-lanes/<id> (one convention) · done 2026-11-28T08:30Z
