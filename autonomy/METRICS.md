@@ -13,6 +13,7 @@ metrics-collection · packaging · comms.
 | L2 revival_fail_streak | how many runs in a row failed? | consecutive failed runs | heartbeat | metrics.py | 0 | automated |
 | L3 gap_max_24h | longest stretch with no successful run | max(ts_ok[i+1] − ts_ok[i]) | runs.jsonl | metrics.py | ≤ 66 min while machine is on | defined |
 | L4 budget_utilization | was the hour's budget used productively? | elapsed / budget (per run), plus whether the run ended because the backlog ran dry | runs.jsonl + STATE | metrics.py | 0.3–0.9; never "exited early, idle" | defined |
+| L6 ledger_finalization_rate | do hourly runs externalize a terminal handoff before the wrapper kills them? | hourly run IDs with an `ended` line / hourly run IDs with a `began` line | STATE.md run log | one-off parser measured 3/5=0.60 at 2026-11-28T21:42Z; automate next | 1.0 | idea |
 
 ## Progress (does work land?)
 | id | question | formula | source | collector | target | status |

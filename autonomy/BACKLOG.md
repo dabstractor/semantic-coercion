@@ -74,13 +74,16 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       done when: O10 per run drops ≥50% with L1–L4 unchanged · moves: O10, L4, O9
 - [ ] [B23] S Child deadlines + retry budget (R-C6, R-F6, R-A10) — per-child piRetry max delay ≤5 min, every brief carries a
       time-box and "commit what passes", parent stall check at 10 min (zero output + idle → steer, then stop) · moves: O5, L4 ·
-      status: in-flight(lane/child-deadlines; briefId b23-20261128T160000)
+      status: in-flight(lane/child-deadlines; child 445163c completed; 26 contract checks + 62 pytest + lane tests PASS;
+      full gate FAIL only on reproduced main package drift/`@@` placeholder owned by B40; awaiting baseline fix + interactive merge)
 - [ ] [B24] S Per-run telemetry → O9/O10 (R-C7, R-C2) — aggregate requests/tokens from session files per run and per lane into
       metrics_history; smoke runs excluded · done when: O9 and O10 are `automated` · moves: O9, O10, O6 ·
-      status: in-flight(lane/run-telemetry; briefId b24-20261128T160000)
+      status: in-flight(lane/run-telemetry; briefId b24-20261128T160000; child b0ffa5f7 failed proof-write-failed
+      at the 20261128T160000 wrapper timeout; no active fleet; parent recovery/validation at 20261128T170000)
 - [ ] [B41] S L4 latest-run ordering — compute_budget_utilization sorts by timestamp but reads the unsorted list,
       so ledger order can make `latest` stale · done when: oldest-first and timestamp-tie fixtures pass and live L4 latest
-      matches the newest non-smoke run · moves: L4, O6 · status: in-flight(lane/budget-latest-ordering; parent implementation)
+      matches the newest non-smoke run · moves: L4, O6 · status: in-flight(lane/budget-latest-ordering; commit 701f7ef,
+      64 pytest + full gate PASS 2026-11-28T21:35Z; live lane latest=1.0 vs stale main=0.149; awaiting interactive merge)
 - [ ] [B25] S Both schedulers lost (R-F1) — add to ~/.pi/agent/AGENTS.md: any session start runs autonomy/revive/status.sh when the
       kit exists and repairs if unhealthy; document the root-timer option · moves: L1, L3
 - [ ] [B26] S STOP check in boot.sh too (R-F8) — operator stop must precede the integrity gate · moves: O9

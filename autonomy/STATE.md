@@ -24,14 +24,19 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
 | auth_expiry_days | min days to expiry: 9.2 across 1 providers | 9.2 |
 
-## working_on — 20261128T160000 B23 child deadlines (checkpoint 2026-11-28T21:10Z)
-- Startup recovery complete: the 20261128T150000 ledger entry has a matching ended line, no newer crashes.json entries exist, STOP is absent, and status.sh is HEALTHY with timer/cron active.
-- SELECTED B23 (top open, not-in-flight implementation item): bound child retry/delay behavior and make deadline/stall handling executable and tested. Metric: O5 findings_closure_time and L4 budget_utilization.
-- LANES: `lane/child-deadlines` (nim-coder run 28596c0e-4495-4473-8542-a382045ce5dc) and `lane/run-telemetry` (second independent B24 worker). Parent reviews from main, gates after native completion, and will not bypass the hourly merge guard.
-- ALSO SELECTED B24: automate per-run request/token telemetry for O9/O10, excluding smoke runs. This is independent of B23 and moves O9, O10, and metric coverage O6.
-- NEW MEASURED DEFECT B41: live L4 reported latest=0.149 although the newest non-smoke runs used the full 3000 s. Root cause is `compute_budget_utilization` reading `utilizations[0]` after sorting a different list; parent owns `lane/budget-latest-ordering` for the regression fix.
-- MAIN BASELINE EXECUTED: 62 pytest PASS; test_package_skill.sh FAIL as inherited (drift, models.conf, and `@@` metrics.py placeholder), owned by gated B40 validation-stack.
-- Prior completed handoff preserved in BACKLOG: O11/B37/B16 are clean gated lanes awaiting interactive merge; no live child owns them. Main's inherited package drift remains blocked on B40 in validation-stack.
+## working_on — 20261128T170000 B24 abnormal-run recovery (checkpoint 2026-11-28T22:09Z)
+- STARTUP/RECOVERY: 20261128T160000 had no ended line and runs.jsonl records rc=124 after 3000 s; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active.
+- B24 CHILD FAILED: b0ffa5f7 ended `proof-write-failed` when its runner disappeared at the parental timeout; resume is unavailable outside the dead launcher session. No active fleet remains. Parent is taking over the existing `lane/run-telemetry` worktree and will test its implementation before any commit.
+- INHERITED HANDOFF: B41 and B23 are complete in lanes; B24 remains the recovery priority. No hourly merge will be attempted; validated work remains queued for an interactive merge.
+- METRICS: B24 targets O9/O10/O6; candidate L6 remains to automate. All final values will be recomputed from real data.
+
+### Previous handoff — 20261128T160000 finalization checkpoint (2026-11-28T21:44Z)
+- STARTUP/RECOVERY: prior run had a matching ended line; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active. Main baseline: 62 pytest PASS; package test FAIL reproduced (drift, models.conf, `@@` metrics.py placeholder), owned by B40.
+- B41 COMPLETE IN LANE: `lane/budget-latest-ordering` commit 701f7ef fixes L4 latest timestamp ordering + exact-tie determinism. Executed 64 pytest and full lane gate PASS. Live lane L4 latest=1.0 (main collector remains stale at 0.149 until merge). Awaiting interactive merge.
+- B23 CHILD COMPLETE: `lane/child-deadlines` commit 445163c adds validated retry/deadline settings, bounded stall helper, contract, 26 focused checks, docs and generated skill files. Executed 62 pytest + focused checks + lane tests PASS. Full gate FAIL is the same package failure reproduced on main, not a claimed pass. Known limitation: retry bound applies to async children; no per-launch piRetry override exists.
+- B24 LIVE AT HANDOFF: `lane/run-telemetry`, child b0ffa5f7-881f-4ff9-b4a3-a13fcb50b52c, active one minute before 21:42Z status check with 233K child context; steered at finalization to stop new work and commit only validated changes. Do not write this lane. Next parent must inspect native completion/output, then gate if committed.
+- NEW CANDIDATE L6 ledger_finalization_rate: measured by executed one-off parser at 3/5=0.60 for compact hourly IDs currently in the run log; definition/source/automation path recorded in METRICS.md.
+- MERGE GUARD: no lane was merged from this hourly process. Existing validation-stack, O11/B37/B16 lanes still await interactive merge.
 
 ### Previous handoff — 20261128T120000 hourly recovery (finalized 2026-11-28T17:45Z)
 - LANDED IN LANES, NOT MAIN: B8 `lane/task-queue-integration` gate PASS (78 tests); B40 `lane/package-drift-fix` gate PASS (62 pytest + package/lane shell tests). B40 fixes nondeterministic timestamp drift and false `@@` placeholder failures; its two timestamp generations + `--check` executed successfully.
@@ -71,13 +76,14 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 - CONCURRENCY CAP in practice: ≤5 children; models that finish: nim-patcher, nim-planner, nim-research, nim-review,
   nim-coder(Step 5). Mistral: retired. Steer early or not at all. Mark BACKLOG in-flight BEFORE launching lanes.
 ## next (top first)
-1. INTERACTIVE MERGE: validation-stack first (B40 package fix + B8/B38/B33/B34), then b2b-gated-latency, b37-review-reproduction, and b16-research-triage; re-run gates after any conflict and reconcile BACKLOG.
-2. Continue B2b with the highest-value remaining defined collector after O11 merges; keep O11 `unmeasured` until a timestamped gated lane actually lands.
-3. B23 child deadlines + retry budget, bounded to a documented/tested mechanism.
-4. P2 SC-1 from docs/SEMANTIC-COERCION-PLAN.md: valid non-truncated token-cost evidence before broader candidate claims.
-5. B6 remains blocked on operator approval per G46.
+1. Recover B24's failed-child lane in the parent, execute focused/full validation, commit only sound work, and gate without merging.
+2. INTERACTIVE MERGE: validation-stack first (B40 fixes the baseline package failure), then budget-latest-ordering, child-deadlines (re-gate), b2b-gated-latency, b37-review-reproduction, and b16-research-triage; reconcile BACKLOG.
+3. Apply B23's proposed BRIEF patch only on main after its lane lands, regenerate package, then execute required revival validation + committed install.
+4. Continue B2b collectors and automate candidate L6 ledger_finalization_rate; keep O11 unmeasured until a qualifying merge exists.
+5. P2 SC-1 from docs/SEMANTIC-COERCION-PLAN.md; B6 remains blocked on operator approval per G46.
 
 ## lessons (evidence-backed)
+- 2026-11-28T21:44Z: sorting one list and indexing another made L4 `latest` depend on ledger order. Existing newest-first fixtures hid it; oldest-first regression data reproduced stale 0.149 and the lane fix measured 1.0. Also, a lane with green focused tests is not gate-green when the inherited package test remains red.
 - 2026-11-28T20:47Z: a latency metric with only pending samples must stay `unmeasured`, not zero. O11 reports pending wait separately and counts only the first `merge(lane/<id>)` at/after timestamped gate evidence; five fixtures cover deduplication, pending, mixed, early-merge, and missing-timestamp cases.
 - Provider keys sourced from shell env (NVIDIA_NIM_API_KEY, OPENROUTER_API_KEY) do not exist under
   systemd or cron → those providers vanish → "No models match pattern" → rc=1 in 2 s. Fix: EnvironmentFile
@@ -162,3 +168,4 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 20261128T150000 began: recover the rc=124 O11 slice, implement and measure gated_to_merge_latency in the existing clean B2b lane, gate without hourly merge, then continue with open measurable work; verify metrics and liveness.
 20261128T150000 ended: O11 collector committed and gate PASS (67 tests; real median unmeasured, one gated lane pending 92.9 min); B37 and B16 lanes gate PASS; B5 audit closed with 15/15 legacy tests and 20 evidenced verdicts; status HEALTHY; metrics: coverage=0.79 fail_streak=3 progress_ratio=0.33
 20261128T160000 began: recover clean ledger state, verify liveness, implement B23 child deadlines/retry bounds in a dedicated lane, validate and gate it, then continue open work through at least 70% budget.
+20261128T170000 began: recover the rc=124 finalization timeout and failed B24 child; review/test/commit its existing telemetry lane, automate the next highest-value metric if time permits, recompute all metrics, verify liveness, and externalize before the wrapper deadline.
