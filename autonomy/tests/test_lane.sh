@@ -43,7 +43,7 @@ git -C "$REPO" add -A
 git -C "$REPO" commit -qm "seed"
 
 LANE="$REPO/autonomy/lane.sh"
-WT="$TMP/demo"   # worktree path = parent of toplevel + id
+WT="$TMP/sc-lanes/demo"   # worktree path = <parent of toplevel>/sc-lanes/<id> (lane.sh convention)
 
 # ---------------------------------------------------------------- new
 check      "new demo creates worktree+branch"        bash "$LANE" new demo
