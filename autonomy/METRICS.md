@@ -11,8 +11,8 @@ metrics-collection · packaging · comms.
 |---|---|---|---|---|---|---|
 | L1 revival_coverage_24h | of the hours that had an opportunity, how many had a successful run? | ok runs / hours with ≥1 attempt (24h) | runs.jsonl | metrics.py | ≥ 0.95 | automated |
 | L2 revival_fail_streak | how many runs in a row failed? | consecutive failed runs | heartbeat | metrics.py | 0 | automated |
-| L3 gap_max_24h | longest stretch with no successful run | max(ts_ok[i+1] − ts_ok[i]) | runs.jsonl | metrics.py | ≤ 66 min while machine is on | defined |
-| L4 budget_utilization | was the hour's budget used productively? | elapsed / budget (per run), plus whether the run ended because the backlog ran dry | runs.jsonl + STATE | metrics.py | 0.3–0.9; never "exited early, idle" | defined |
+| L3 gap_max_24h | longest stretch with no successful run | max(ts_ok[i+1] − ts_ok[i]) | runs.jsonl | metrics.py | ≤ 66 min while machine is on | automated |
+| L4 budget_utilization | was the hour's budget used productively? | elapsed / budget (per run), plus whether the run ended because the backlog ran dry | runs.jsonl + STATE | metrics.py | 0.3–0.9; never "exited early, idle" | automated |
 | L6 ledger_finalization_rate | do hourly runs externalize a terminal handoff before the wrapper kills them? | hourly run IDs with an `ended` line / hourly run IDs with a `began` line | STATE.md run log | one-off parser measured 3/5=0.60 at 2026-11-28T21:42Z; automate next | 1.0 | idea |
 
 ## Progress (does work land?)
@@ -38,6 +38,15 @@ metrics-collection · packaging · comms.
 | O11 gated_to_merge_latency | how long does validated work wait to land? | median first-main-merge timestamp − first gate-pass timestamp per lane | BACKLOG gate evidence + git log | collector pending; start with B8/B40 timestamps | ≤ 1 run | defined |
 | O12 validated_lane_merge_queue | how much validated work is still blocked from main? | count unique clean gate-PASS lanes with no main merge | BACKLOG gate evidence + `lane.sh status` + git ancestry | one-off audit: 9 lanes at 2026-11-28T23:31Z; automate from lane metadata next | 0 | defined |
 | O13 orchestrator_conflict_resolution | do concurrent runs retain one low-context orchestrator without losing work? | conflicts with explicit ownership notice + peer handoff + preserved lanes / conflicts detected | STATE run log + native/mesh envelopes + lane status | manual audit measured 1/1=1.0 for 20261128T190000; automate structured conflict/handoff events (B44) | 1.0 | defined |
+
+## Daily self-improvement ritual (B47; repository-scoped native team only)
+| id | question | formula | source | collector | target | status |
+|---|---|---|---|---|---|---|
+| I1 morning_decision_latency | does strategy selection consume the day? | minutes 09:00 local → frozen experiment card | daily experiment card | improvement collector pending | median ≤30 min; absolute ≤180 | defined |
+| I2 ritual_overhead_ratio | does the ritual displace bulk work? | council orchestrator minutes / productive run minutes | session + runs + daily card | improvement collector pending | ≤0.15 and no ritual-caused roadmap gate miss | defined |
+| I3 daily_experiment_closure | do experiments produce honest decisions? | days with independent promote/reject/inconclusive / days started | daily cards + raw artifacts | improvement collector pending | ≥0.80; every closure links artifacts | defined |
+| I4 improvement_net_success | do improvements retain value? | primary gains surviving 72h without counter-regression / completed experiments | post-merge collectors + canary | improvement collector pending | baseline after 5; never promote activity alone | defined |
+| I5 improvement_rework_rate | does self-improvement create churn? | promoted changes rolled back/repaired within 72h / promoted changes | git log + canary cards | improvement collector pending | ≤0.15; publish every rollback | defined |
 
 ## Per-role quality gates (swarm members; evidence from validator runs and review triage)
 | id | question | formula | target | status |
