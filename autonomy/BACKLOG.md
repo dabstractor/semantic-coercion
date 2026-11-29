@@ -7,6 +7,7 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
 `- [ ] [ID] size Title — what · done when: … · moves: METRICS ids · status: open|in-flight(<lane>)|blocked(<why>)`
 
 ## Now (this wave — in flight)
+- [ ] [B45] M Strategic autonomy → semantic-coercion timeline — dated priorities, metric gates, product milestones, and the continuous-improvement loop · done when: canonical document passes lane gate, global ROADMAP links it, and the mesh announcement is delivered to online peers · moves: O1, O7, O13 · status: in-flight(lane/strategic-timeline)
 - [ ] [B40] S Deterministic package drift checks — package_skill.sh timestamp substitution and precise placeholder detection · done when: two generations plus --check are deterministic and validation-stack gate passes · moves: O3, O2 · status: in-flight(lane/validation-stack; gate PASS 2026-11-28T19:12Z; merge refused inside hourly run)
 - [ ] [B39] S Context-guard TUI banner — pi extension (~/.pi/agent/extensions/context-guard.ts): on assistant turn end read
       message.usage.totalTokens; ≥75% of CONTEXT_LIMIT (400K) → visible WARN banner each turn, ≥100% → HARD banner + one-line

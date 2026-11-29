@@ -24,7 +24,13 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 1 | 1 |
 | auth_expiry_days | min days to expiry: 9.1 across 1 providers | 9.1 |
 
-## working_on — 20261128T190000 B26 boot STOP regression
+## working_on — 20261129T013100Z B45 strategic timeline (interactive operator request)
+- GOAL: create one concrete dated plan from autonomy stabilization through semantic-coercion research/productization to bounded constant self-improvement; include priorities, resource shifts, metric gates, owners, and rollback/stop conditions.
+- CANONICAL DOCUMENT: `docs/STRATEGIC-TIMELINE.md`, implemented in `lane/strategic-timeline`; until interactive merge, the readable worktree is `/home/dustin/projects/sc-lanes/strategic-timeline/docs/STRATEGIC-TIMELINE.md`.
+- DISTRIBUTION: link the canonical document from global `~/.pi/agent/ROADMAP.md` (read by every session) and send its exact path + commit to every online mesh peer. Delivery ACK will be recorded honestly as delivery, not proof of reading.
+- METRICS: B45 moves O1/O7/O13. It must preserve operator authority, existing phase gates, SC-1→SC-4 evidence order, held-back integrity, and the 300K/400K context limits.
+
+### Previous handoff — 20261128T190000 B26 boot STOP regression
 - STARTUP/RECOVERY: 20261128T180000 has a matching ended line and runs.jsonl records rc=0; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active.
 - B26 TEST COMPLETE: `lane/boot-stop-regression` commit fd23950 adds only `autonomy/tests/test_boot_stop.sh`; parent executed all 6 assertions PASS (STOP with no args, STOP with broken kit blocks runner+repair, no-STOP control reaches runner). Full gate executed: B26 test, syntax, lane tests, and diff checks PASS; inherited package drift (`models.conf`, generated `metrics.py` placeholder) FAILS and remains owned by B40. Awaiting baseline fix + interactive merge.
 - B25 DOCUMENTATION COMPLETE: `lane/session-start-liveness-doc` commit 8536616 changes only `autonomy/README.md`; parent executed its documentation gate PASS. It records the root-timer recovery design and non-root agent security boundary, explicitly untested; the verified user timer+cron default remains unchanged. Awaiting interactive merge.
@@ -94,6 +100,7 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 - CONCURRENCY CAP in practice: ≤5 children; models that finish: nim-patcher, nim-planner, nim-research, nim-review,
   nim-coder(Step 5). Mistral: retired. Steer early or not at all. Mark BACKLOG in-flight BEFORE launching lanes.
 ## next (top first)
+1. Complete B45 strategic timeline, independently review its dates/gates against PURPOSE + PRD + SC-1–SC-4, publish through ROADMAP and mesh, then merge interactively.
 1. INTERACTIVE MERGE: validation-stack first (B40 fixes the baseline package failure), then budget-latest-ordering and run-telemetry; integrate ledger-finalization + operator-corrections together, resolve their O9/L6/table/generated-skill overlaps, and re-gate the combined stack.
 2. INTERACTIVE MERGE: child-deadlines (re-gate), b2b-gated-latency, b37-review-reproduction, and b16-research-triage; reconcile BACKLOG and drive O12 from 9 toward 0.
 3. Apply B23's proposed BRIEF patch only on main after its lane lands, regenerate package, then execute required revival validation + committed install.
@@ -197,3 +204,4 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 20261128T190000 began: verify the existing B26 boot-time STOP behavior with an isolated regression in a dedicated lane, gate it without merging, then continue with the highest-value open implementable item; recompute metrics and verify liveness.
 20261128T190000 ended: B26 6/6 STOP regression assertions PASS (full gate blocked only by reproduced B40 package drift); persisted low-context orchestrator ownership rule and measured its explicit O9 correction; B25 docs lane preserved in flight; O13 conflict metric candidate added, unmeasured pending peer handoff; status HEALTHY; metrics: coverage=0.67 O9=24.264 L3=434.92
 20261128T190000 handoff-confirmed: correlated peer replies relinquished main/ledger/orchestration with no active children; B24/B25 artifacts preserved; O13 manually measured 1/1=1.0 and conflict blocker cleared.
+20261129T013100Z began (interactive): create and distribute B45 strategic timeline connecting autonomy, semantic-coercion product milestones, and continuous self-improvement.
