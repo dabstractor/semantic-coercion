@@ -24,7 +24,13 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
 | auth_expiry_days | min days to expiry: 9.1 across 1 providers | 9.1 |
 
-## working_on — 20261128T180000 B43 + B42 validated in lanes (finalization)
+## working_on — 20261128T190000 B26 boot STOP regression
+- STARTUP/RECOVERY: 20261128T180000 has a matching ended line and runs.jsonl records rc=0; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active.
+- B26 IN FLIGHT: `lane/boot-stop-regression`; the production early-STOP check already exists in `autonomy/revive/boot.sh` (1bd0b37), so this lane adds only an isolated regression test. Acceptance: STOP exits 0 before a deliberately broken manifest/kit can be repaired, the runner is never executed, and no live STOP file is created or deleted.
+- METRIC: B26 moves O9 (operator corrections); main's O9 collector remains pending in completed B42 lane. The real explicit-correction source was initialized in the prior run with O9=0.0; STOP fixtures are excluded from that rate.
+- MERGE GUARD: no hourly merge will be attempted; the validated test lane will await interactive integration.
+
+### Previous handoff — 20261128T180000 B43 + B42 validated in lanes (finalization)
 - STARTUP/RECOVERY: 20261128T170000 had no `ended` line and runs.jsonl recorded rc=124 after 3000 s; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active.
 - B43 COMPLETE IN LANE: `lane/ledger-finalization` commit b3c14d4 is clean; full gate PASS with 68 tests. L6 executed against current main STATE.md after this run's `ended` line: 4/7=0.571, with three pending compact hourly runs (the ended-line metric records the pre-finalization 0.429). Awaiting interactive merge.
 - B42 COMPLETE IN LANE: `lane/operator-corrections` commit a840039 is clean; full gate PASS with 71 tests; package drift check PASS. CLI init/log/measure executed in an isolated fixture, then the real source was initialized. Live O9=0.0 with zero fabricated corrections; observation window is explicitly short. Awaiting interactive merge.
@@ -183,3 +189,4 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 20261128T170000 began: recover the rc=124 finalization timeout and failed B24 child; review/test/commit its existing telemetry lane, automate the next highest-value metric if time permits, recompute all metrics, verify liveness, and externalize before the wrapper deadline.
 20261128T180000 began: recover B43 ledger-finalization, execute its tests and gate, continue the highest-value open metric work, recompute all metrics, verify liveness, and externalize before the wrapper deadline.
 20261128T180000 ended: recovered B43 (68-test gate PASS) and completed B42 explicit O9 events (71-test gate PASS + real source initialized); added O12 merge-queue metric; status HEALTHY; metrics: L6=0.429 O9=0.0 O12=9
+20261128T190000 began: verify the existing B26 boot-time STOP behavior with an isolated regression in a dedicated lane, gate it without merging, then continue with the highest-value open implementable item; recompute metrics and verify liveness.

@@ -92,7 +92,7 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       64 pytest + full gate PASS 2026-11-28T21:35Z; live lane latest=1.0 vs stale main=0.149; awaiting interactive merge)
 - [ ] [B25] S Both schedulers lost (R-F1) — add to ~/.pi/agent/AGENTS.md: any session start runs autonomy/revive/status.sh when the
       kit exists and repairs if unhealthy; document the root-timer option · moves: L1, L3
-- [ ] [B26] S STOP check in boot.sh too (R-F8) — operator stop must precede the integrity gate · moves: O9
+- [ ] [B26] S STOP check in boot.sh too (R-F8) — operator stop must precede the integrity gate; implementation already exists (1bd0b37), add an isolated regression proving STOP exits 0 before manifest/kit repair and never executes the runner · done when: the regression and lane gate pass · moves: O9 · status: in-flight(lane/boot-stop-regression)
 - [ ] [B29] S Failure-reflection cards (R-A3) — each validator failure becomes a compact card (symptom → cause → fix) in STATE lessons;
       cards are re-read by the next lane on the same item · moves: O3, O5
 - [ ] [B30] S Counter-metric column (R-A1) — every optimized metric in METRICS.md gets an independent outcome check; stop optimizing
