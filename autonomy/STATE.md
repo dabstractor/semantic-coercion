@@ -24,7 +24,13 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 1 | 1 |
 | auth_expiry_days | min days to expiry: 9.1 across 1 providers | 9.1 |
 
-## working_on — 20261129T013100Z B45 strategic timeline (interactive operator request)
+## working_on — 20261129T115948Z B48/B49 tooling selection (operator-directed)
+- GOAL: select a cost-aware subagent tool and communication tool from real repository research and matched initial fixtures, then refine the SC SQLite evidence database and accumulate reusable tooling under B50.
+- CREDIT GUARD: WAN research and correlated replies to inbound external contact are allowed. No unsolicited external task delegation, mass announcements, or stale-context reading. Use only fresh bounded native children with explicit stop conditions.
+- METRICS: B48 moves R-task_implementation/O10/I4/I5; B49 moves O10/O13/I2. Quality is gated before speed/cost; every result records requests/tokens/time/interventions or marks them unmeasured with a collection path.
+- LANES: `lane/tooling-bakeoff` owns evaluation artifacts/harness. No live package installation or global configuration mutation. B50 implementation follows initial selections in a separate lane.
+
+### Previous handoff — 20261129T013100Z B45 strategic timeline (interactive operator request)
 - COMPLETE IN LANE: `docs/STRATEGIC-TIMELINE.md` plus `autonomy/docs/MORNING-IMPROVEMENT-RITUAL.md`, `lane/strategic-timeline` HEAD 51748dd. The plan defines P0–P5 priorities, capacity shifts, dated gates through 2026-12-31, and recurring self-improvement. B47 adds the daily 09:00-local task list, 30-minute target/3-hour cap, I1–I5 metrics, and B48's four-package isolated bake-off.
 - VALIDATED: independent nim-review run 1bdf2345-633e-4f58-8bbb-a1aeefc82788 returned 10 findings; corrections distinguish autonomy-skill packaging from gated Phase-3 nim-swarm work, require interactive merge and collectors before dependent gates, add B46, separate PRD-B from SC-4, freeze held-back artifacts technically, and define slip/reset rules. Morning document required-marker check passed 19/19; final combined lane gate PASS at 51748dd.
 - SCOPE VIOLATION + CORRECTION: the earlier 14 deliveries went to unrelated repositories and were operator-corrected. They do not count as valid distribution. No further external messages—including corrective follow-ups—were sent. AGENTS/COMMS now require recipient cwd inside this repository and prohibit generic broadcast. Repository agents inherit the docs through scoped global AGENTS/ROADMAP references and native briefs; no same-repo mesh peer was online at the last inventory.
@@ -100,6 +106,7 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 - CONCURRENCY CAP in practice: ≤5 children; models that finish: nim-patcher, nim-planner, nim-research, nim-review,
   nim-coder(Step 5). Mistral: retired. Steer early or not at all. Mark BACKLOG in-flight BEFORE launching lanes.
 ## next (top first)
+1. Execute B48/B49 tooling scorecards and initial matched fixtures; select or reject tools on evidence, then start B50 evidence database/tool registry.
 1. INTERACTIVE MERGE: strategic-timeline a298ab0, then validation-stack first (B40 fixes the baseline package failure), budget-latest-ordering and run-telemetry; integrate ledger-finalization + operator-corrections together, resolve their O9/L6/table/generated-skill overlaps, and re-gate the combined stack.
 2. INTERACTIVE MERGE: child-deadlines (re-gate), b2b-gated-latency, b37-review-reproduction, b16-research-triage, boot-stop-regression after baseline repair, and session-start-liveness-doc; reconcile BACKLOG and drive accepted O12 lanes toward 0.
 3. Implement B46 O12 automation with fixtures and live lane metadata; keep O11 unmeasured until sound merge timestamps exist.
@@ -212,3 +219,4 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 20261129T013100Z ended: B45 strategic timeline committed in lane a298ab0 and gate PASS after independent 10-finding review corrections; linked from global AGENTS/ROADMAP and delivered to 14/14 online peers; awaiting interactive merge; status HEALTHY; metrics: O13=1.0 delivery=14/14 gate=PASS
 20261129T022503Z began: record operator repository-scope correction and add B47 daily morning self-improvement ritual plus B48 package bake-off without further external contact.
 20261129T022503Z ended: hard repository-only messaging boundary persisted; external messaging stopped with no corrective follow-ups; B47 152-line ritual + B48 matched two-round package evaluation committed at lane 51748dd and gate PASS; I1–I5 defined/unmeasured pending first morning; metrics: O9=18.059 I1=unmeasured gate=PASS
+20261129T115948Z began: select subagent and communication tooling with bounded native research and measured fixtures, then refine SC evidence storage and reusable tools; latest credit-scope correction logged (O9=5.772 over 0.520 days).
