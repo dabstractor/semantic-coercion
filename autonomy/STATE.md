@@ -10,17 +10,17 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-29T00:30Z |
+| metric | definition / source | 2026-11-29T00:40Z |
 |---|---|---|
 | revival_coverage_24h | 12h ok / 18h with attempts | 0.67 |
 | revival_fail_streak | heartbeat: 0 | 0 |
 | gap_max_24h | max gap: 434.9 min between 31 intervals | 434.92 |
 | budget_utilization | latest: 0.149, mean: 0.493 across 18 runs | {'latest': 0.149, 'mean': 0.493} |
-| hours_since_progress | last: revive(20261128T190000): start B26 boot STOP regression at 2026-11-29T00:19:02+00:00 | ~0 |
+| hours_since_progress | last: revive(20261128T190000): validate B26 and start B25 documentation at 2026-11-29T00:31:50+00:00 | ~0 |
 | runs_with_progress_ratio_7d | 17/43 runs had progress | 0.40 |
 | goal_metrics_defined | parsed from STATE.md table (11 rows) | 1/11 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | 0/144 cycles ok in 24h (fail streak: 144) | 0.00 |
-| alert_path_healthy | webhook URL configured, last alert 100 min ago | healthy |
+| mdd_supervisor_cycle_success_24h | 0/142 cycles ok in 24h (fail streak: 142) | 0.00 |
+| alert_path_healthy | webhook URL configured, last alert 111 min ago | healthy |
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 1 | 1 |
 | auth_expiry_days | min days to expiry: 9.1 across 1 providers | 9.1 |
 
@@ -28,8 +28,10 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 - STARTUP/RECOVERY: 20261128T180000 has a matching ended line and runs.jsonl records rc=0; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active.
 - B26 TEST COMPLETE: `lane/boot-stop-regression` commit fd23950 adds only `autonomy/tests/test_boot_stop.sh`; parent executed all 6 assertions PASS (STOP with no args, STOP with broken kit blocks runner+repair, no-STOP control reaches runner). Full gate executed: B26 test, syntax, lane tests, and diff checks PASS; inherited package drift (`models.conf`, generated `metrics.py` placeholder) FAILS and remains owned by B40. Awaiting baseline fix + interactive merge.
 - B25 IN FLIGHT: `lane/session-start-liveness-doc`; AGENTS.md already contains the session-start status/repair rule executed at this run's start. The lane documents only the root-timer recovery option and its non-root agent security boundary in `autonomy/README.md`.
-- METRICS: B26 moves O9; the real explicit source contains only `source_initialized`, so O9 remains 0.0 corrections/day since 2026-11-28T23:29:50Z. B25 moves measured L1=0.67 and L3=434.92 min; documentation alone does not claim to improve those values.
-- MERGE GUARD: no hourly merge will be attempted; validated lanes await interactive integration.
+- OPERATOR RULE LANDED: `~/.pi/agent/AGENTS.md` and `~/.pi/agent/COMMS-PROTOCOL.md` now require an active orchestrator below 300K context to retain ownership during a conflict, notify the peer with session/run identity, ask it to relinquish control, and preserve its work. A 50–80K token session is not a handoff reason; 300K WARN/400K HARD remain authoritative.
+- LIVE CONFLICT: this orchestrator detected the concurrent semantic-coercion writer, sent two explicit relinquish-control notices naming this run/session, and preserved its B26/B25 commits and lanes. Peer terminal handoff is not confirmed; O13 remains unmeasured rather than treating delivery ACK or silence as completion.
+- METRICS: the operator's new ownership rule was logged as one explicit correction. Executed B42 collector: O9=24.264 corrections/day (1 event / 0.041 observed days; honestly a very short window). B25 moves measured L1=0.67 and L3=434.92 min; documentation alone does not claim to improve those values. All 11 main STATE metrics recomputed; O13 candidate added with B44 as its collector item.
+- MERGE GUARD: no hourly merge was attempted; validated lanes await interactive integration. Final status.sh HEALTHY; no autonomy/revive/* source was edited on main, so no install/tag refresh is required.
 
 ### Previous handoff — 20261128T180000 B43 + B42 validated in lanes (finalization)
 - STARTUP/RECOVERY: 20261128T170000 had no `ended` line and runs.jsonl recorded rc=124 after 3000 s; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active.
@@ -99,6 +101,7 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 5. P2 SC-1 from docs/SEMANTIC-COERCION-PLAN.md; B6 remains blocked on operator approval per G46.
 
 ## lessons (evidence-backed)
+- 2026-11-29T00:35Z: concurrent orchestrators need explicit ownership, not implicit last-writer behavior. The low-context run sent session/run-identified relinquish notices and preserved the other writer's B26/B25 work. A mesh delivery ACK is not a handoff: O13 stays unmeasured until a terminal peer handoff is recorded.
 - 2026-11-28T23:31Z: independent green lanes are not a green integration. B42 and B43 each passed on main, while both change registry/table counts and generated metrics; B24 also owns the old O9 stub. The interactive merge must combine them deliberately and re-gate. O12 now counts the validated queue (9 lanes) so gated-but-unmerged work is visible as a bottleneck.
 - 2026-11-28T23:29Z: O9 became measurable only after adding an explicit `source_initialized` marker and `operator_correction` events. The first real value is 0.0 since 23:29:50Z; STOP and run-exit records remain excluded. A one-minute denominator floor makes immediate fixture rates large but honest about the 0.001-day observation window.
 - 2026-11-28T21:44Z: sorting one list and indexing another made L4 `latest` depend on ledger order. Existing newest-first fixtures hid it; oldest-first regression data reproduced stale 0.149 and the lane fix measured 1.0. Also, a lane with green focused tests is not gate-green when the inherited package test remains red.
@@ -134,6 +137,7 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
   launching lanes (B21 was duplicated by the hourly run). Fixture values leak into handoffs — re-run commands, don't trust numbers.
 
 ## blockers
+- The concurrent semantic-coercion peer has not returned a terminal ownership handoff in this session. Its B26 and B25 work is preserved; do not infer that silence means stopped. B25's lane had no lane-local commit at finalization and must be investigated before any write.
 - Nine clean validated lanes now await interactive merge, including B43 and B42. Hourly `lane.sh merge` remains prohibited. B24+B43+B42 have known metric/registry/generated-file overlaps; do not merge them mechanically without the combined re-gate described in `next`.
 - lane.sh refuses all merges from an hourly run via `in_hourly_run`; B8 and B40 are gated but cannot land until an interactive parent merges them. Main package drift therefore remains red this run.
 - Four clean gated lane groups await interactive merge: validation-stack, b2b-gated-latency, b37-review-reproduction, b16-research-triage. No live child owns them. Main's standalone package test remains red on the inherited `@@` placeholder issue until B40 lands.
@@ -191,3 +195,4 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 20261128T180000 began: recover B43 ledger-finalization, execute its tests and gate, continue the highest-value open metric work, recompute all metrics, verify liveness, and externalize before the wrapper deadline.
 20261128T180000 ended: recovered B43 (68-test gate PASS) and completed B42 explicit O9 events (71-test gate PASS + real source initialized); added O12 merge-queue metric; status HEALTHY; metrics: L6=0.429 O9=0.0 O12=9
 20261128T190000 began: verify the existing B26 boot-time STOP behavior with an isolated regression in a dedicated lane, gate it without merging, then continue with the highest-value open implementable item; recompute metrics and verify liveness.
+20261128T190000 ended: B26 6/6 STOP regression assertions PASS (full gate blocked only by reproduced B40 package drift); persisted low-context orchestrator ownership rule and measured its explicit O9 correction; B25 docs lane preserved in flight; O13 conflict metric candidate added, unmeasured pending peer handoff; status HEALTHY; metrics: coverage=0.67 O9=24.264 L3=434.92
