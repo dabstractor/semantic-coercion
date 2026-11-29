@@ -90,9 +90,8 @@ Sizes: S ≤ 1 run · M ≤ 1 day · L multi-day (break down further before star
       so ledger order can make `latest` stale · done when: oldest-first and timestamp-tie fixtures pass and live L4 latest
       matches the newest non-smoke run · moves: L4, O6 · status: in-flight(lane/budget-latest-ordering; commit 701f7ef,
       64 pytest + full gate PASS 2026-11-28T21:35Z; live lane latest=1.0 vs stale main=0.149; awaiting interactive merge)
-- [ ] [B25] S Both schedulers lost (R-F1) — add to ~/.pi/agent/AGENTS.md: any session start runs autonomy/revive/status.sh when the
-      kit exists and repairs if unhealthy; document the root-timer option · moves: L1, L3
-- [ ] [B26] S STOP check in boot.sh too (R-F8) — operator stop must precede the integrity gate; implementation already exists (1bd0b37), add an isolated regression proving STOP exits 0 before manifest/kit repair and never executes the runner · done when: the regression and lane gate pass · moves: O9 · status: in-flight(lane/boot-stop-regression)
+- [ ] [B25] S Both schedulers lost (R-F1) — AGENTS.md already requires a session-start status check/repair; document the operator-opt-in root-timer recovery option without running the agent as root · done when: the option and its security boundary are documented and docs checks pass · moves: L1, L3 · status: in-flight(lane/session-start-liveness-doc)
+- [ ] [B26] S STOP check in boot.sh too (R-F8) — operator stop must precede the integrity gate; implementation already exists (1bd0b37), add an isolated regression proving STOP exits 0 before manifest/kit repair and never executes the runner · done when: the regression and lane gate pass · moves: O9 · status: in-flight(lane/boot-stop-regression; commit fd23950; 6/6 regression assertions + lane shell syntax PASS; full gate FAIL only on reproduced main package drift owned by B40; awaiting baseline fix + interactive merge)
 - [ ] [B29] S Failure-reflection cards (R-A3) — each validator failure becomes a compact card (symptom → cause → fix) in STATE lessons;
       cards are re-read by the next lane on the same item · moves: O3, O5
 - [ ] [B30] S Counter-metric column (R-A1) — every optimized metric in METRICS.md gets an independent outcome check; stop optimizing

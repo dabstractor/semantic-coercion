@@ -10,25 +10,26 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-28T23:36Z |
+| metric | definition / source | 2026-11-29T00:30Z |
 |---|---|---|
-| revival_coverage_24h | 11h ok / 17h with attempts | 0.65 |
-| revival_fail_streak | heartbeat: 6 | 6 |
-| gap_max_24h | max gap: 103.0 min between 30 intervals | 102.98 |
-| budget_utilization | latest: 0.149, mean: 0.475 across 17 runs | {'latest': 0.149, 'mean': 0.475} |
-| hours_since_progress | last: revive(20261128T170000): validate B24 telemetry recovery at 2026-11-28T22:25:47+00:00 | ~1 |
-| runs_with_progress_ratio_7d | 16/42 runs had progress | 0.38 |
+| revival_coverage_24h | 12h ok / 18h with attempts | 0.67 |
+| revival_fail_streak | heartbeat: 0 | 0 |
+| gap_max_24h | max gap: 434.9 min between 31 intervals | 434.92 |
+| budget_utilization | latest: 0.149, mean: 0.493 across 18 runs | {'latest': 0.149, 'mean': 0.493} |
+| hours_since_progress | last: revive(20261128T190000): start B26 boot STOP regression at 2026-11-29T00:19:02+00:00 | ~0 |
+| runs_with_progress_ratio_7d | 17/43 runs had progress | 0.40 |
 | goal_metrics_defined | parsed from STATE.md table (11 rows) | 1/11 table rows with source+target |
-| mdd_supervisor_cycle_success_24h | 0/155 cycles ok in 24h (fail streak: 155) | 0.00 |
-| alert_path_healthy | webhook file configured, last alert 46 min ago | healthy |
-| consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 0 | 0 |
+| mdd_supervisor_cycle_success_24h | 0/144 cycles ok in 24h (fail streak: 144) | 0.00 |
+| alert_path_healthy | webhook URL configured, last alert 100 min ago | healthy |
+| consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 1 | 1 |
 | auth_expiry_days | min days to expiry: 9.1 across 1 providers | 9.1 |
 
 ## working_on — 20261128T190000 B26 boot STOP regression
 - STARTUP/RECOVERY: 20261128T180000 has a matching ended line and runs.jsonl records rc=0; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active.
-- B26 IN FLIGHT: `lane/boot-stop-regression`; the production early-STOP check already exists in `autonomy/revive/boot.sh` (1bd0b37), so this lane adds only an isolated regression test. Acceptance: STOP exits 0 before a deliberately broken manifest/kit can be repaired, the runner is never executed, and no live STOP file is created or deleted.
-- METRIC: B26 moves O9 (operator corrections); main's O9 collector remains pending in completed B42 lane. The real explicit-correction source was initialized in the prior run with O9=0.0; STOP fixtures are excluded from that rate.
-- MERGE GUARD: no hourly merge will be attempted; the validated test lane will await interactive integration.
+- B26 TEST COMPLETE: `lane/boot-stop-regression` commit fd23950 adds only `autonomy/tests/test_boot_stop.sh`; parent executed all 6 assertions PASS (STOP with no args, STOP with broken kit blocks runner+repair, no-STOP control reaches runner). Full gate executed: B26 test, syntax, lane tests, and diff checks PASS; inherited package drift (`models.conf`, generated `metrics.py` placeholder) FAILS and remains owned by B40. Awaiting baseline fix + interactive merge.
+- B25 IN FLIGHT: `lane/session-start-liveness-doc`; AGENTS.md already contains the session-start status/repair rule executed at this run's start. The lane documents only the root-timer recovery option and its non-root agent security boundary in `autonomy/README.md`.
+- METRICS: B26 moves O9; the real explicit source contains only `source_initialized`, so O9 remains 0.0 corrections/day since 2026-11-28T23:29:50Z. B25 moves measured L1=0.67 and L3=434.92 min; documentation alone does not claim to improve those values.
+- MERGE GUARD: no hourly merge will be attempted; validated lanes await interactive integration.
 
 ### Previous handoff — 20261128T180000 B43 + B42 validated in lanes (finalization)
 - STARTUP/RECOVERY: 20261128T170000 had no `ended` line and runs.jsonl recorded rc=124 after 3000 s; no newer crashes.json entries; STOP absent; status.sh HEALTHY with timer/cron active.
