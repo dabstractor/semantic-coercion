@@ -37,7 +37,7 @@ metrics-collection · packaging · comms.
 | O10 cost_per_commit | what does a landed change cost? | provider requests (and tokens where logged) per `revive(` commit | session files | collector | trend down | idea |
 | O11 gated_to_merge_latency | how long does validated work wait to land? | median first-main-merge timestamp − first gate-pass timestamp per lane | BACKLOG gate evidence + git log | collector pending; start with B8/B40 timestamps | ≤ 1 run | defined |
 | O12 validated_lane_merge_queue | how much validated work is still blocked from main? | count unique clean gate-PASS lanes with no main merge | BACKLOG gate evidence + `lane.sh status` + git ancestry | one-off audit: 9 lanes at 2026-11-28T23:31Z; automate from lane metadata next | 0 | defined |
-| O13 orchestrator_conflict_resolution | do concurrent runs retain one low-context orchestrator without losing work? | conflicts with explicit ownership notice + peer handoff + preserved lanes / conflicts detected | STATE run log + native/mesh envelopes + lane status | manual audit; automate structured conflict/handoff events (B44) | 1.0 | idea |
+| O13 orchestrator_conflict_resolution | do concurrent runs retain one low-context orchestrator without losing work? | conflicts with explicit ownership notice + peer handoff + preserved lanes / conflicts detected | STATE run log + native/mesh envelopes + lane status | manual audit measured 1/1=1.0 for 20261128T190000; automate structured conflict/handoff events (B44) | 1.0 | defined |
 
 ## Per-role quality gates (swarm members; evidence from validator runs and review triage)
 | id | question | formula | target | status |
