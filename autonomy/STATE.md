@@ -10,17 +10,17 @@ research (secondary). See revive/BRIEF.md for the per-run contract.
 
 ## Metrics (recomputed from runs.jsonl + git log every run; never fabricated)
 
-| metric | definition / source | 2026-11-29T00:40Z |
+| metric | definition / source | 2026-11-29T00:41Z |
 |---|---|---|
 | revival_coverage_24h | 12h ok / 18h with attempts | 0.67 |
 | revival_fail_streak | heartbeat: 0 | 0 |
 | gap_max_24h | max gap: 434.9 min between 31 intervals | 434.92 |
 | budget_utilization | latest: 0.149, mean: 0.493 across 18 runs | {'latest': 0.149, 'mean': 0.493} |
-| hours_since_progress | last: revive(20261128T190000): validate B26 and start B25 documentation at 2026-11-29T00:31:50+00:00 | ~0 |
+| hours_since_progress | last: revive(20261128T190000): validate STOP gate and persist orchestrator ownership at 2026-11-29T00:40:34+00:00 | ~0 |
 | runs_with_progress_ratio_7d | 17/43 runs had progress | 0.40 |
 | goal_metrics_defined | parsed from STATE.md table (11 rows) | 1/11 table rows with source+target |
 | mdd_supervisor_cycle_success_24h | 0/142 cycles ok in 24h (fail streak: 142) | 0.00 |
-| alert_path_healthy | webhook URL configured, last alert 111 min ago | healthy |
+| alert_path_healthy | webhook file configured, last alert 112 min ago | healthy |
 | consecutive_healthy_runs | runs.jsonl — target: >=7 consecutive HEALTHY (G44 gate), current: 1 | 1 |
 | auth_expiry_days | min days to expiry: 9.1 across 1 providers | 9.1 |
 
