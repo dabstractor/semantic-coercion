@@ -47,6 +47,7 @@ metrics-collection · packaging · comms.
 | I3 daily_experiment_closure | do experiments produce honest decisions? | days with independent promote/reject/inconclusive / days started | daily cards + raw artifacts | improvement collector pending | ≥0.80; every closure links artifacts | defined |
 | I4 improvement_net_success | do improvements retain value? | primary gains surviving 72h without counter-regression / completed experiments | post-merge collectors + canary | improvement collector pending | baseline after 5; never promote activity alone | defined |
 | I5 improvement_rework_rate | does self-improvement create churn? | promoted changes rolled back/repaired within 72h / promoted changes | git log + canary cards | improvement collector pending | ≤0.15; publish every rollback | defined |
+| I6 research_cost_per_accepted_artifact | does research produce evidence without credit blowouts? | reported total session tokens / independently accepted artifacts, with requests and zero-artifact runs beside it | session files + review + experiment card | B24 parser + B51 aggregate circuit breaker | trend down; stop at aggregate cap and investigate every zero-artifact run | defined |
 
 ## Per-role quality gates (swarm members; evidence from validator runs and review triage)
 | id | question | formula | target | status |
