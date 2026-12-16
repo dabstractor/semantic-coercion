@@ -10,7 +10,7 @@ from typing import Dict, List, Any
 from pathlib import Path
 
 # Load environment
-NVIDIA_NIM_API_KEY = os.environ.get("NVIDIA_NIM_API_KEY", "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")
+NVIDIA_NIM_API_KEY = os.environ.get("NVIDIA_NIM_API_KEY")
 BASE_URL = "https://integrate.api.nvidia.com/v1"
 
 # Models to test - use working models
